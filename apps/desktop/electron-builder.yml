@@ -1,0 +1,30 @@
+appId: app.shotjay.desktop
+productName: Shotjay
+# The install folder is named after this. The workspace name has characters it cannot keep.
+extraMetadata:
+  name: shotjay
+directories:
+  output: release
+# Everything is bundled into out, except the model runtime: its native files cannot be bundled.
+# The window reads its icon file.
+files:
+  - out/**
+  - resources/icon.png
+  - package.json
+  # The runtime brings the files of every system. Its script and two packages only serve its installation.
+  - "!node_modules/onnxruntime-node/bin/*/!(${platform})/**"
+  - "!node_modules/onnxruntime-node/bin/*/${platform}/!(${arch})/**"
+  - "!node_modules/onnxruntime-node/script/**"
+  - "!node_modules/onnxruntime-node/lib/**"
+# Windows cannot load a library from inside the archive.
+asarUnpack:
+  - node_modules/onnxruntime-node/bin/**
+win:
+  # Not the PNG: Windows cannot read the .ico that electron-builder makes from it.
+  icon: resources/icon.ico
+  target: nsis
+nsis:
+  # Installs for the current user, without administrator rights.
+  oneClick: true
+  perMachine: false
+  artifactName: ${productName}-Setup-${version}.${ext}

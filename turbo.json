@@ -1,0 +1,11 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": ["out/**", "dist/**"] },
+    "transit": { "dependsOn": ["^transit"] },
+    "check-types": { "dependsOn": ["transit"] },
+    "test": { "dependsOn": ["transit"] },
+    "dev": { "cache": false, "persistent": true }
+  }
+}

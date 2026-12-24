@@ -1,0 +1,68 @@
+<img src="packages/ui/assets/icon.svg" alt="" width="96" />
+
+# Shotjay
+
+Find any moment in your own footage. Shotjay looks at your videos and photos once, remembers what is in
+them, and lets you search by what a shot shows, who is in it, what was said or how it feels. Everything
+runs on your computer, and your files are never changed.
+
+**Status: early.** The app finds the videos and photos in your folders, splits the videos into moments of
+a few seconds, and measures how sharp, steady and well lit they are. You can look through all moments,
+filter them and play them. You can search by describing a shot, by mood (English or Persian words), or by
+the name of a file, folder or camera, and find moments that look like another one or like a picture of
+your own. This needs a search model, which the app downloads once after asking (504 MB). Descriptions work
+best in English and Persian; other languages are understood by the model but have not been measured here.
+
+It also writes down what is said, so that you can find a sentence by typing a part of it. You choose the
+languages of your footage, out of more than 70, and the app downloads the speech models for them after
+asking (36 MB for Persian and English, about 35 MB for each further group of languages). Only Persian and
+English have been tried. It cannot search by people or by text that is visible in a picture yet. See the
+[design](docs/plans/2026-12-24-shotjay-design.md) for what it will do, and the
+[plan](docs/plans/2026-12-24-shotjay-plan.md) for the order.
+
+## Run it
+
+Needs Node 24+, pnpm, and [ffmpeg](https://ffmpeg.org) with ffprobe on the `PATH`.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+The first run downloads Electron.
+
+To install it on Windows instead, run `pnpm --filter @apps/desktop build:installer` and open
+`apps/desktop/release/Shotjay-Setup-<version>.exe`. It installs for the current user, without
+administrator rights. The installer is not signed yet, so Windows may warn about it.
+
+## Layout
+
+| Path              | What                                                           |
+| ----------------- | -------------------------------------------------------------- |
+| `apps/desktop`    | Electron app: main process, indexer process, preload, React UI |
+| `packages/core`   | Commands and the indexing queue                                |
+| `packages/db`     | SQLite tables, queries and migrations                          |
+| `packages/media`  | Reads videos and photos with ffprobe and ffmpeg                |
+| `packages/speech` | Speech recognition with tinyasr, without a database            |
+| `packages/vision` | The search model, its download and its vectors                 |
+| `packages/ui`     | shadcn/ui components, the theme and the icon                   |
+| `docs`            | Design, plan and coding rules                                  |
+
+## Checks
+
+```sh
+pnpm lint          # 0 warnings allowed
+pnpm check-types
+pnpm test
+pnpm build
+pnpm format:check
+```
+
+## License
+
+[GPL-3.0](LICENSE).
+
+- Components in `packages/ui` come from [shadcn-admin](https://github.com/satnaing/shadcn-admin)
+  (MIT, [license](packages/ui/LICENSE-shadcn-admin)), with changes.
+- The setup and coding rules come from
+  [ts-clean-starter](https://github.com/Aryan-mor/ts-clean-starter).

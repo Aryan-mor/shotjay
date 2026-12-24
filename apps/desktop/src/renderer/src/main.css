@@ -1,0 +1,25 @@
+@import "@packages/ui/globals.css";
+
+@source "./**/*.tsx";
+
+:root {
+  --titlebar-height: 56px;
+  --content-height: calc(100svh - var(--titlebar-height));
+}
+
+.titlebar {
+  -webkit-app-region: drag;
+  user-select: none;
+  /* Leaves room for the native window buttons: right on Windows and Linux, left on macOS. */
+  padding-left: calc(env(titlebar-area-x, 0px) + 16px);
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px);
+}
+
+/* What can be pressed on the title bar, and what opens over it, must not move the window. */
+.titlebar :is(button, a, input),
+[data-radix-popper-content-wrapper],
+[role="dialog"],
+[role="alertdialog"],
+[data-slot$="-overlay"] {
+  -webkit-app-region: no-drag;
+}

@@ -1,0 +1,59 @@
+import type { CommandInput } from "@packages/core/commands";
+import { SEARCH_IN, type SearchIn } from "@packages/core/search/search-in";
+import { LABELS } from "@packages/db/moments/labels";
+
+/** Which moments the address asks for. */
+export type MomentFilter = CommandInput<"moments.find"> &
+  Partial<Pick<CommandInput<"moments.search">, "searchIn" | "text" | "withMoods">> & {
+    /** The id of a moment. Finds others that look like it. */
+    like?: string | undefined;
+    /** The path of a picture of the user. Finds moments that look like it. */
+    picture?: string | undefined;
+  };
+
+const textOf = (value: unknown): string | undefined =>
+  typeof value === "string" && value !== "" ? value : undefined;
+
+const oneOf = <Value extends string>(value: unknown, values: readonly Value[]): undefined | Value =>
+  values.find((known) => known === value);
+
+/** Undefined means everywhere, so that the address stays short. */
+const placesOf = (value: unknown): [SearchIn, ...SearchIn[]] | undefined => {
+  const places = SEARCH_IN.filter((place) => Array.isArray(value) && value.includes(place));
+  const [first, ...others] = places;
+  return first && places.length < SEARCH_IN.length ? [first, ...others] : undefined;
+};
+
+/** The core checks these values again. Here they only need the right type. */
+export const toMomentFilter = ({
+  folder,
+  kind,
+  like,
+  minQuality,
+  order,
+  picture,
+  place,
+  searchIn,
+  sourceId,
+  text,
+  time,
+  withMoods,
+}: Record<string, unknown>): MomentFilter => ({
+  folder: textOf(folder),
+  kind: oneOf(kind, ["photo", "video"]),
+  like: textOf(like),
+  minQuality: typeof minQuality === "number" ? minQuality : undefined,
+  order: oneOf(order, ["best"]),
+  picture: textOf(picture),
+  place: oneOf(place, LABELS.place),
+  searchIn: placesOf(searchIn),
+  sourceId: textOf(sourceId),
+  // An address that only has digits in it gives a number.
+  text: typeof text === "number" ? String(text) : textOf(text),
+  time: oneOf(time, LABELS.time),
+  withMoods: withMoods === false ? false : undefined,
+});
+
+/** The answer has an order of its own: what fits best comes first. */
+export const isSearch = ({ like, picture, text }: MomentFilter): boolean =>
+  like !== undefined || picture !== undefined || text !== undefined;

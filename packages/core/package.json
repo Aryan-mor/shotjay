@@ -1,0 +1,35 @@
+{
+  "name": "@packages/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "exports": {
+    "./commands": "./src/commands.ts",
+    "./define-command": "./src/define-command.ts",
+    "./estimate/*": "./src/estimate/*.ts",
+    "./files/*": "./src/files/*.ts",
+    "./indexing/*": "./src/indexing/*.ts",
+    "./library/*": "./src/library/*.ts",
+    "./models/*": "./src/models/*.ts",
+    "./moments/*": "./src/moments/*.ts",
+    "./previews/*": "./src/previews/*.ts",
+    "./problem": "./src/problem.ts",
+    "./search/*": "./src/search/*.ts",
+    "./sources/*": "./src/sources/*.ts",
+    "./speech/*": "./src/speech/*.ts"
+  },
+  "dependencies": {
+    "@packages/db": "workspace:*",
+    "@packages/media": "workspace:*",
+    "@packages/speech": "workspace:*",
+    "@packages/vision": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.package.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client", "electron-vite/node"],
+    "paths": { "@/*": ["./src/renderer/src/*"] }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "electron.vite.config.ts", "vitest.config.ts"]
+}

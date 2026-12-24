@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "gruntfuggly.todo-tree",
+    "editorconfig.editorconfig",
+    "yoavbls.pretty-ts-errors",
+    "typescriptteam.native-preview",
+    "christian-kohler.path-intellisense"
+  ]
+}

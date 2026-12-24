@@ -1,0 +1,23 @@
+{
+  "name": "@packages/vision",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "exports": {
+    "./encode/*": "./src/encode/*.ts",
+    "./model/*": "./src/model/*.ts",
+    "./vectors/*": "./src/vectors/*.ts"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "^0.3.0",
+    "@packages/db": "workspace:*",
+    "onnxruntime-node": "^1.31.1"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

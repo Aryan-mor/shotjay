@@ -1,0 +1,128 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { loadCommand } from "@/lib/commands";
+import type { CommandOutput } from "@packages/core/commands";
+import { MOMENTS_PER_READ } from "@packages/core/moments/moment-limits";
+import type { MomentFilter } from "./moment-filter";
+
+export type MomentDetails = CommandOutput<"moments.read">[number];
+export type MomentId = MomentDetails["id"];
+
+const showProblem = (error: unknown): void => {
+  toast.error(error instanceof Error ? error.message : String(error));
+};
+
+export type Reason = CommandOutput<"moments.similar">[number]["reasons"][number];
+
+export type Said = NonNullable<CommandOutput<"moments.similar">[number]["said"]>;
+
+interface Answer {
+  ids: readonly MomentId[];
+  /** Words that were taken for a mood. */
+  moods: readonly string[];
+  /** The sentences that were found, for the moments that were found by speech. */
+  said: ReadonlyMap<MomentId, Said>;
+  /** Why each moment was found. Empty when nothing was searched. */
+  reasons: ReadonlyMap<MomentId, readonly Reason[]>;
+}
+
+export interface FoundMoments extends Answer {
+  /** Another one for each answer. */
+  key: number;
+}
+
+let answers = 0;
+
+const toAnswer = (
+  found: CommandOutput<"moments.similar">,
+  moods: readonly string[] = [],
+): Answer => ({
+  ids: found.map(({ id }) => id),
+  moods,
+  reasons: new Map(found.map(({ id, reasons }) => [id, reasons])),
+  said: new Map(found.flatMap(({ id, said }) => (said ? [[id, said] as const] : []))),
+});
+
+const find = async (wanted: MomentFilter): Promise<Answer> => {
+  const { like, order, picture, searchIn, text, withMoods, ...filter } = wanted;
+  if (like) {
+    return toAnswer(await loadCommand("moments.similar", { ...filter, id: like }));
+  }
+  if (picture) {
+    return toAnswer(await loadCommand("moments.like-picture", { ...filter, file: picture }));
+  }
+  if (text) {
+    const answer = await loadCommand("moments.search", { ...filter, searchIn, text, withMoods });
+    return toAnswer(answer.found, answer.moods);
+  }
+  const ids = await loadCommand("moments.find", { ...filter, order });
+  return { ids, moods: [], reasons: new Map(), said: new Map() };
+};
+
+/**
+ * The fitting moments. They only change when the filter does, when the search model arrives, or when
+ * the user asks for it.
+ */
+export const useFoundMoments = (filter: MomentFilter, total: number, hasModel: boolean) => {
+  const [found, setFound] = useState<FoundMoments>();
+  const [round, setRound] = useState(0);
+  const isEmpty = !found?.ids.length && total > 0;
+
+  useEffect(() => {
+    let isCurrent = true;
+    find(filter)
+      .then((answer) => {
+        if (isCurrent) {
+          answers += 1;
+          setFound({ ...answer, key: answers });
+        }
+      })
+      .catch(showProblem);
+    return () => {
+      isCurrent = false;
+    };
+  }, [filter, hasModel, isEmpty, round]);
+
+  const reload = useCallback(() => {
+    setRound((last) => last + 1);
+  }, []);
+  return { found, reload };
+};
+
+/** Gets the search ready while the user still types. */
+export const usePreparedSearch = (hasModel: boolean): void => {
+  useEffect(() => {
+    if (hasModel) {
+      loadCommand("moments.search-prepare", {}).catch(showProblem);
+    }
+  }, [hasModel]);
+};
+
+/** The details of the moments that are on the screen, and of those that were there before. */
+export const useMomentDetails = (
+  ids: readonly MomentId[],
+  first: number,
+  last: number,
+): ReadonlyMap<MomentId, MomentDetails> => {
+  const [details, setDetails] = useState<ReadonlyMap<MomentId, MomentDetails>>(new Map());
+  const asked = useRef(new Set<MomentId>());
+
+  useEffect(() => {
+    const missing = ids.slice(first, last + 1).filter((id) => !asked.current.has(id));
+    for (let start = 0; start < missing.length; start += MOMENTS_PER_READ) {
+      const part = missing.slice(start, start + MOMENTS_PER_READ);
+      for (const id of part) {
+        asked.current.add(id);
+      }
+      loadCommand("moments.read", { ids: part })
+        .then((read) => {
+          setDetails(
+            (known) => new Map([...known, ...read.map((item) => [item.id, item] as const)]),
+          );
+        })
+        .catch(showProblem);
+    }
+  }, [first, ids, last]);
+
+  return details;
+};

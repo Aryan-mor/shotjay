@@ -1,0 +1,30 @@
+{
+  "name": "@packages/media",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "exports": {
+    "./color/*": "./src/color/*.ts",
+    "./folder/*": "./src/folder/*.ts",
+    "./identify/*": "./src/identify/*.ts",
+    "./measure/*": "./src/measure/*.ts",
+    "./picture/*": "./src/picture/*.ts",
+    "./preview/*": "./src/preview/*.ts",
+    "./run-tool": "./src/run-tool.ts",
+    "./sound/*": "./src/sound/*.ts",
+    "./split/*": "./src/split/*.ts",
+    "./test-media": "./src/test-media.ts"
+  },
+  "dependencies": {
+    "@packages/db": "workspace:*",
+    "exifr": "^7.1.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Shotjay">
+  <rect x="24" y="24" width="464" height="464" rx="120" fill="#ffcfb5"/>
+  <path fill="#2a211d" d="M166 196a80 80 0 0 1 154-30l80 34q10 8-3 12l-67 7 56 6q12 4 2 11l-62 26v4a130 130 0 0 1-130 130H80c-15 0-19-15-8-23 63-46 94-98 94-177z"/>
+  <path fill="#fff" d="M328 262v4a132 132 0 0 1-132 132c-14-78 48-136 132-136z"/>
+  <circle cx="258" cy="180" r="17" fill="#fff"/>
+  <rect x="360" y="178" width="84" height="84" rx="22" fill="#ff6a3a" transform="rotate(10 402 220)"/>
+  <path fill="#2a211d" d="M320 176l68 28q10 8-3 11l-62 5zM324 232l56-7q14 3 3 11l-56 22z"/>
+</svg>

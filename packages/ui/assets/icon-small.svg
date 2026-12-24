@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Shotjay">
+  <rect x="24" y="24" width="464" height="464" rx="120" fill="#ffcfb5"/>
+  <path fill="#2a211d" d="M72 230a134 134 0 0 1 268-18v66a164 164 0 0 1-164 164H72z"/>
+  <circle cx="208" cy="196" r="36" fill="#fff"/>
+  <rect x="330" y="214" width="138" height="138" rx="34" fill="#ff6a3a"/>
+  <path fill="#2a211d" d="M300 142l132 76q14 12-4 18l-110 24z"/>
+</svg>

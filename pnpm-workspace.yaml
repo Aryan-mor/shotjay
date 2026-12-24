@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  # Only for Squirrel installers, which we do not make.
+  electron-winstaller: false
+  esbuild: true
+  # Its script only fetches the CUDA files, which we do not use.
+  onnxruntime-node: false
+minimumReleaseAgeStrict: true

@@ -1,0 +1,108 @@
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.958 0.007 75);
+  --foreground: oklch(0.24 0.013 75);
+  --card: oklch(0.985 0.005 75);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.985 0.005 75);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.53 0.165 36);
+  --primary-foreground: oklch(0.99 0.004 75);
+  --secondary: oklch(0.93 0.009 75);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.93 0.009 75);
+  --muted-foreground: oklch(0.47 0.018 65);
+  --accent: oklch(0.925 0.011 75);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.54 0.2 27);
+  --warning: oklch(0.66 0.13 75);
+  --border: oklch(0.865 0.012 75);
+  --input: oklch(0.625 0.016 75);
+  --ring: oklch(0.62 0.17 40);
+  --sidebar: oklch(0.918 0.01 75);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.88 0.045 45);
+  --sidebar-accent-foreground: oklch(0.42 0.135 36);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --key-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.55), 0 2px 0 oklch(0.24 0.013 75 / 0.16),
+    0 4px 7px -1px oklch(0.24 0.013 75 / 0.16);
+  --key-shadow-pressed: inset 0 1px 3px oklch(0.24 0.013 75 / 0.28);
+  --panel-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.8), 0 1px 2px oklch(0.24 0.013 75 / 0.08),
+    0 6px 16px -6px oklch(0.24 0.013 75 / 0.14);
+}
+
+/* Electron sets prefers-color-scheme from the theme chosen in Settings. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.245 0.009 60);
+    --foreground: oklch(0.95 0.005 60);
+    --card: oklch(0.285 0.01 60);
+    --popover: oklch(0.285 0.01 60);
+    --primary: oklch(0.75 0.145 42);
+    --primary-foreground: oklch(0.21 0.02 42);
+    --secondary: oklch(0.33 0.011 60);
+    --muted: oklch(0.33 0.011 60);
+    --muted-foreground: oklch(0.74 0.012 60);
+    --accent: oklch(0.34 0.012 60);
+    --destructive: oklch(0.7 0.18 22);
+    --warning: oklch(0.78 0.13 80);
+    --border: oklch(0.37 0.012 60);
+    --input: oklch(0.57 0.014 60);
+    --ring: oklch(0.72 0.15 42);
+    --sidebar: oklch(0.212 0.009 60);
+    --sidebar-accent: oklch(0.33 0.045 42);
+    --sidebar-accent-foreground: oklch(0.81 0.11 45);
+    --key-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.1), 0 2px 0 oklch(0 0 0 / 0.42),
+      0 4px 7px -1px oklch(0 0 0 / 0.4);
+    --key-shadow-pressed: inset 0 1px 3px oklch(0 0 0 / 0.6);
+    --panel-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.3),
+      0 6px 16px -6px oklch(0 0 0 / 0.45);
+  }
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Vazirmatn Variable", sans-serif;
+
+  --shadow-key: var(--key-shadow);
+  --shadow-key-pressed: var(--key-shadow-pressed);
+  --shadow-panel: var(--panel-shadow);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
