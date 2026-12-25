@@ -104,7 +104,9 @@ export const MOMENT_COMMANDS = {
         .default([...SEARCH_IN]),
     }),
     run: ({ db, search }, { searchIn, text, withMoods, withNames, ...filter }) => {
-      const taken = takeNames(text, withNames ? listNamedPeople(db) : []);
+      // A name is found by a face, so only where pictures are searched.
+      const isByFace = withNames && searchIn.includes("picture");
+      const taken = takeNames(text, isByFace ? listNamedPeople(db) : []);
       return searchWithPeople({ db, search }, taken, { filter, searchIn, text, withMoods });
     },
   }),

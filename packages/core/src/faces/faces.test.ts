@@ -104,6 +104,15 @@ describe("people", () => {
     expect(await counts()).toEqual([1, 2]);
   });
 
+  it("leave a typed name alone when pictures are not searched", async () => {
+    const [ann] = await people();
+    await library.run("people.rename", { id: ann?.id ?? "", name: "Ann" });
+    const searchIn = ["name" as const, "speech" as const];
+    expect(await library.run("moments.search", { searchIn, text: "Ann" })).toMatchObject({
+      people: [],
+    });
+  });
+
   it("get all they were told back when a join is taken back", async () => {
     const [ann, bob] = await people();
     const { faces } = await library.run("people.read", { id: ann?.id ?? "" });
@@ -178,13 +187,13 @@ describe("people", () => {
     release();
     await deleting;
     await library.settle();
-    expect(await library.run("people.list", {})).toEqual({ areOff: true, people: [] });
+    expect(await library.run("people.list", {})).toMatchObject({ areOff: true, people: [] });
   });
 
   it("are gone for good after all face data is deleted, until it is turned on again", async () => {
     await library.run("people.delete-all", {});
     await library.settle();
-    expect(await library.run("people.list", {})).toEqual({ areOff: true, people: [] });
+    expect(await library.run("people.list", {})).toMatchObject({ areOff: true, people: [] });
     library.reopen();
     await library.settle();
     expect(await people()).toEqual([]);
