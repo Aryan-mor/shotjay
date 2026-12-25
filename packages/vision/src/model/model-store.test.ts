@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { statSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -104,9 +105,11 @@ describe("model store", () => {
     expect(store.state().problem).not.toBe("");
     const later = createStore();
     expect(later.state().percent).toBeGreaterThan(0);
+    // A cut connection can lose what was not written yet, on Windows for example.
+    const { size } = statSync(place(later, "model.onnx.part"));
     await download(later);
     expect(later.state().status).toBe("ready");
-    expect(ranges).toEqual([undefined, `bytes=${CUT}-`]);
+    expect(ranges).toEqual([undefined, `bytes=${size}-`]);
     expect(await readFile(place(later))).toEqual(CONTENT);
   });
 
