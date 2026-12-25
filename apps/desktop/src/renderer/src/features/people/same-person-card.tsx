@@ -50,8 +50,8 @@ export const SamePersonCard = ({ changes, grouped, people }: SamePersonCardProps
       {open.slice(0, 1 + AHEAD).map((question, index) => (
         <Activity key={question.key} mode={index === 0 ? "visible" : "hidden"}>
           <div className="flex flex-wrap items-start gap-6">
-            <SamePersonSide key={question.first.id} person={question.first} />
-            <SamePersonSide key={question.second.id} person={question.second} />
+            <SamePersonSide key={`${question.first.id}:${grouped}`} person={question.first} />
+            <SamePersonSide key={`${question.second.id}:${grouped}`} person={question.second} />
           </div>
         </Activity>
       ))}
