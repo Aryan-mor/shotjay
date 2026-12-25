@@ -43,7 +43,7 @@ const TurnedOff = () => {
 const isShown = ({ faces, isHidden, name }: Person): boolean =>
   !isHidden && (name !== "" || faces >= LEAST_FACES);
 
-export const PeoplePage = ({ list: { areOff, people }, model }: PeoplePageProps) => {
+export const PeoplePage = ({ list: { areOff, grouped, people }, model }: PeoplePageProps) => {
   const [showsAll, setShowsAll] = useState(false);
   const changes = usePeopleChanges();
   const [chosenIds, setChosenIds] = useState<ReadonlySet<Person["id"]>>(new Set());
@@ -69,7 +69,9 @@ export const PeoplePage = ({ list: { areOff, people }, model }: PeoplePageProps)
           No faces yet. They appear while Shotjay looks through your footage.
         </p>
       ) : null}
-      {first || areOff ? null : <SamePersonCard changes={changes} people={people} />}
+      {first || areOff ? null : (
+        <SamePersonCard changes={changes} grouped={grouped} people={people} />
+      )}
       {first ? (
         <SelectionBar
           changes={changes}

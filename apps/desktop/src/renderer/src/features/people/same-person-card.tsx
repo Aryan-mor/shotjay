@@ -13,11 +13,13 @@ const AHEAD = 3;
 
 interface SamePersonCardProps {
   changes: PeopleChanges;
+  /** Rises each time the grouping of faces is over. */
+  grouped: number;
   people: readonly Person[];
 }
 
-export const SamePersonCard = ({ changes, people }: SamePersonCardProps) => {
-  const { answer, open: guesses } = useGuesses(changes.undoable);
+export const SamePersonCard = ({ changes, grouped, people }: SamePersonCardProps) => {
+  const { answer, open: guesses } = useGuesses(changes.undoable, grouped);
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
 
   if (!guesses) {

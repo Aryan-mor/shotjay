@@ -183,13 +183,13 @@ export const FACE_COMMANDS = {
       "List the groups of faces with names and counts: the named ones first, then the largest.",
     effect: "read",
     input: z.object({}),
-    run: ({ db }) => {
+    run: ({ db, faceGroups }) => {
       const moments = countMomentsOf(db);
       const people = listPeople(db)
         .map((person) => ({ ...person, moments: moments.get(person.id) ?? 0 }))
         // Keeps the order by size inside both parts.
         .toSorted((one, other) => Number(one.name === "") - Number(other.name === ""));
-      return { areOff: readAreFacesOff(db), people };
+      return { areOff: readAreFacesOff(db), grouped: faceGroups.finishedCount(), people };
     },
   }),
   "people.names": defineCommand({

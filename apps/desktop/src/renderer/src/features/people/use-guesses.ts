@@ -14,10 +14,10 @@ const readGuesses = async (): Promise<Guess[] | undefined> => {
 };
 
 /**
- * The open questions, undefined until the first answer. Asked again after each change of the user,
- * but not while faces are only being searched.
+ * The open questions, undefined until the first answer. Asked again after each change of the user
+ * and each time the grouping of faces is over, but not while they are only being searched.
  */
-export const useGuesses = (change: unknown) => {
+export const useGuesses = (change: unknown, grouped: number) => {
   const [guesses, setGuesses] = useState<readonly Guess[]>();
   const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set());
   const [order, setOrder] = useState<readonly string[]>([]);
@@ -41,7 +41,7 @@ export const useGuesses = (change: unknown) => {
     return () => {
       isOld = true;
     };
-  }, [change]);
+  }, [change, grouped]);
 
   /** Takes the questions away at once, and back again if they are still open after saving. */
   const answer = async (keys: readonly string[], save: () => Promise<unknown>): Promise<void> => {

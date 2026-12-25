@@ -100,6 +100,7 @@ export type FaceGroups = ReturnType<typeof createFaceGroups>;
 /** Puts new faces into groups of the same person, a little at a time. */
 export const createFaceGroups = (db: Database) => {
   let kept: FaceGroup[] | undefined;
+  let finished = 0;
 
   const save = (groups: readonly FaceGroup[], added: ReadonlySet<string>): void => {
     db.transaction((tx) => {
@@ -140,6 +141,11 @@ export const createFaceGroups = (db: Database) => {
      * alike are joined. Stops when the library is closed.
      */
     finish: async (isClosed: () => boolean): Promise<void> => {
+      // Opening a library must not wait for this.
+      await nextTurn();
+      if (isClosed()) {
+        return;
+      }
       const left = listUngroupedFaces(db);
       for (let start = 0; start < left.length && !isClosed(); start += FACES_AT_ONCE) {
         const ids = left.slice(start, start + FACES_AT_ONCE).map(({ id }) => id);
@@ -150,6 +156,8 @@ export const createFaceGroups = (db: Database) => {
       if (isClosed()) {
         return;
       }
+      // shortcut: one block, about 1 s after a large first grouping. A pause before the save would let
+      // it undo what the user just said, so move it to a worker if it is felt.
       const joined = joinGroups(readGroups(db));
       db.transaction((tx) => {
         for (const [from, into] of joined) {
@@ -158,7 +166,10 @@ export const createFaceGroups = (db: Database) => {
         removeEmptyPeople(tx);
       });
       kept = undefined;
+      finished += 1;
     },
+    /** How often `finish` got to its end, so that a screen knows when to ask for guesses again. */
+    finishedCount: (): number => finished,
     /** Groups that may be the same person, to ask the user about. */
     guess: (): { into: PersonId; one: PersonId }[] => {
       const named = new Set<string>(listNamedPeople(db).map(({ id }) => id));
