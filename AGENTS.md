@@ -78,7 +78,8 @@ changes.
 - **Indexer.** `src/indexer` runs in its own process, gets one task at a time and answers. It never
   opens the database: the core saves each answer in one transaction. A second process of the same kind
   only answers searches, so that they do not wait for a file, and a third one only recognizes speech,
-  one file at a time.
+  one file at a time. A process without work for a while is stopped, so it must keep nothing that the
+  next task needs.
 - **Steps.** `identify`, `split`, `embed`, `measure`, `faces`, `speech`, in this order. A new step version runs the step again. The
   costs in `packages/core/src/estimate/costs.ts` come from a real run: measure again when a step changes.
 - **Pictures in the UI.** They come from `shotjay://library`, see `src/main/media`. An address has a
