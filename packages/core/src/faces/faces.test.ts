@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makePhoto } from "@packages/media/test-media";
@@ -85,6 +87,65 @@ describe("people", () => {
     expect(await library.run("people.suggestions", {})).toEqual([]);
     expect(await library.run("people.undo", {})).toBe(true);
     expect(await counts()).toEqual([2, 1]);
+  });
+
+  it("keep their name when the only file they are in is read again", async () => {
+    const [, bob] = await people();
+    await library.run("people.rename", { id: bob?.id ?? "", name: "Bob" });
+    // Other bytes, so the file is identified and searched for faces again.
+    await appendFile(path.join(library.footage, "bob-1.jpg"), "changed");
+    const [source] = await library.run("sources.list", {});
+    await library.run("sources.scan", { id: source?.id ?? "" });
+    await library.settle();
+
+    await vi.waitFor(async () => {
+      expect((await search("bob")).found).toHaveLength(1);
+    });
+    expect(await counts()).toEqual([1, 2]);
+  });
+
+  it("get all they were told back when a join is taken back", async () => {
+    const [ann, bob] = await people();
+    const { faces } = await library.run("people.read", { id: ann?.id ?? "" });
+    await library.run("people.remove-face", { faceIds: [faces[1]?.id ?? ""] });
+    await library.run("people.join", { from: [ann?.id ?? ""], into: bob?.id ?? "" });
+    await library.run("people.undo", {});
+    // Faces in no group are tried again. The removed one must still not be Ann.
+    library.reopen();
+    await library.settle();
+
+    await vi.waitFor(async () => {
+      expect(await counts()).toEqual([1, 1, 1]);
+    });
+  });
+
+  it("leave no picture behind from a search that ends after all face data was deleted", async () => {
+    await library.run("people.delete-all", {});
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let pictures = "";
+    library.control.holds = async (request) => {
+      if (request.name === FIND_FACES.name) {
+        pictures = FIND_FACES.input.parse(request.input).pictures;
+        await held;
+      }
+    };
+    await library.run("people.turn-on", {});
+    await vi.waitFor(() => {
+      expect(pictures).not.toBe("");
+    });
+
+    await library.run("people.delete-all", {});
+    // The process writes its pictures only now.
+    await mkdir(pictures, { recursive: true });
+    await writeFile(path.join(pictures, "late.jpg"), "a face");
+    release();
+    await library.settle();
+    await vi.waitFor(() => {
+      expect(existsSync(pictures)).toBe(false);
+    });
   });
 
   it("are not saved by a search that ends after all face data was deleted", async () => {

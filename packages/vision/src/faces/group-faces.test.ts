@@ -24,6 +24,21 @@ const face = (
 
 const members = (groups: readonly FaceGroup[]) => groups.map(({ faces }) => faces.toSorted());
 
+describe("joinGroups", () => {
+  it("remembers who was rejected after that group went into another", () => {
+    const groupFor = (id: string, size: number, not: string[] = []): FaceGroup => ({
+      faces: Array.from({ length: size }, (_, index) => `${id}${index}`),
+      id,
+      not: new Set(not),
+      pictures: new Set([id]),
+      sum: Float32Array.from([size, 0]),
+    });
+    const groups = [groupFor("c", 3), groupFor("b", 2), groupFor("a", 1, ["b"])];
+    expect([...joinGroups(groups)]).toEqual([["b", "c"]]);
+    expect(groups.map(({ id }) => id)).toEqual(["c", "a"]);
+  });
+});
+
 describe("groupFaces", () => {
   it("puts alike faces together and keeps the others apart", () => {
     const groups = groupFaces([face("a", [1, 0]), face("b", [0, 1]), face("c", [0.9, 0.1])], []);
@@ -51,6 +66,11 @@ describe("groupFaces", () => {
     const faces = ["a", "b", "c"].map((id) => face(id, [1, 0]));
     const groups = groupFaces([...faces, face("weak", [1, 0], { side: 32 })], []);
     expect(members(groups)).toEqual([["a", "b", "c", "weak"]]);
+  });
+
+  it("does not give a new group the id of the group its first face was taken out of", () => {
+    const groups = groupFaces([face("a", [1, 0], { not: new Set(["a"]) })], []);
+    expect(groups[0]?.id).not.toBe("a");
   });
 
   it("adds new faces to the groups that are there", () => {

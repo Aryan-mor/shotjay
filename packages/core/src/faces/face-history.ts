@@ -8,9 +8,12 @@ import {
   findPerson,
   savePerson,
 } from "@packages/db/faces/query";
+import type { FileId } from "@packages/db/files/file-schema";
 
 interface Before {
   faces: ReturnType<typeof findFaces>;
+  /** The files whose marks can change, all of them in `marks`. */
+  files: Set<FileId>;
   marks: FaceMark[];
   people: NonNullable<ReturnType<typeof findPerson>>[];
 }
@@ -27,9 +30,12 @@ export const createFaceHistory = () => {
     /** Call before the change, with everything that it touches. */
     remember: (db: Database, faceIds: readonly FaceId[], personIds: readonly PersonId[]): void => {
       const faces = findFaces(db, faceIds);
-      const files = new Set(faces.map(({ fileId }) => fileId));
+      // A join also rewrites what was said about these people in other files.
+      const about = listMarks(db).filter(({ personId }) => personIds.includes(personId));
+      const files = new Set([...faces, ...about].map(({ fileId }) => fileId));
       last = {
         faces,
+        files,
         marks: [...files].flatMap((file) => listMarks(db, file)),
         people: personIds.flatMap((id) => findPerson(db, id) ?? []),
       };
@@ -51,7 +57,7 @@ export const createFaceHistory = () => {
           }
           assignFaces(tx, [id], personId, isConfirmed);
         }
-        for (const file of new Set(before.faces.map(({ fileId }) => fileId))) {
+        for (const file of before.files) {
           removeMarks(tx, file);
         }
         for (const { at, fileId, isPerson, personId, x, y } of before.marks) {

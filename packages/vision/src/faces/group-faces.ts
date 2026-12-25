@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 /** How alike a face and a group must be on average. Stricter than OpenCV's 0.363 for two faces. */
 const SAME_PERSON = 0.42;
 
@@ -99,10 +101,13 @@ const add = (group: FaceGroup, { id, picture, vector }: FaceToGroup): void => {
   }
 };
 
-/** A new group has the id of its first face, which no other group can have. */
+/**
+ * A new group has the id of its first face, which no other group can have. Except the face that made a
+ * group and was taken out of it: that id would put it back.
+ */
 const groupOf = (face: FaceToGroup): FaceGroup => ({
   faces: [face.id],
-  id: face.id,
+  id: face.not?.has(face.id) ? randomUUID() : face.id,
   not: new Set(),
   pictures: new Set([face.picture]),
   sum: Float32Array.from(face.vector),
@@ -157,6 +162,15 @@ const takeIn = (into: FaceGroup, from: FaceGroup): void => {
   into.sum = into.sum.map((value, index) => value + (from.sum[index] ?? 0));
 };
 
+/** What the user said about `from` is also true for the group that it went into. */
+const renameRejected = (groups: readonly FaceGroup[], from: string, into: string): void => {
+  for (const { not } of groups) {
+    if (not.has(from)) {
+      not.add(into);
+    }
+  }
+};
+
 /**
  * Joins groups that are alike enough, named ones and then larger ones first, so that a name is never
  * taken in by a group without one. Returns which group went into which, so
@@ -175,6 +189,7 @@ export const joinGroups = (groups: FaceGroup[]): Map<string, string> => {
       const from = groups[next];
       if (from && alike(into, from) > SAME_PERSON && mayJoin(into, from)) {
         takeIn(into, from);
+        renameRejected(groups, from.id, into.id);
         joined.set(from.id, into.id);
         groups.splice(next, 1);
         next -= 1;

@@ -1,11 +1,11 @@
-import { and, between, count, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, between, count, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import type { Connection } from "../database";
 import type { FileId, Milliseconds } from "../files/file-schema";
 import { files } from "../files/table";
 import { moments } from "../moments/table";
 import { personIdSchema, type FaceId, type NewFace, type PersonId } from "./face-schema";
-import { isMarkOf, listMarks, type FaceRow } from "./marks";
+import { isMarkOf, isSameFace, listMarks, type FaceRow } from "./marks";
 import { faceMarks, faces, people } from "./table";
 
 /** Inside the limit of SQLite for the values of one statement. */
@@ -16,18 +16,49 @@ const inParts = <Item>(items: readonly Item[]): Item[][] =>
     items.slice(part * ROWS_AT_ONCE, (part + 1) * ROWS_AT_ONCE),
   );
 
-/** Puts the faces of a new run in the place of the old ones, with what the user said about them. */
+const listNamedFaces = (db: Connection, fileId: FileId) =>
+  db
+    .select({
+      at: faces.at,
+      height: faces.height,
+      isConfirmed: faces.isConfirmed,
+      personId: people.id,
+      width: faces.width,
+      x: faces.x,
+      y: faces.y,
+    })
+    .from(faces)
+    .innerJoin(people, eq(people.id, faces.personId))
+    .where(and(eq(faces.fileId, fileId), ne(people.name, "")))
+    .all();
+
+/**
+ * Puts the faces of a new run in the place of the old ones, with what the user said about them. A
+ * face with a name keeps it, also without a mark: naming a group leaves none.
+ */
 export const replaceFaces = (
   db: Connection,
   fileId: FileId,
   found: readonly (NewFace & { at: Milliseconds })[],
 ): void => {
+  const named = listNamedFaces(db, fileId);
   db.delete(faces).where(eq(faces.fileId, fileId)).run();
   const marks = listMarks(db, fileId);
   for (const face of found) {
-    const known = marks.find((mark) => mark.isPerson && isMarkOf(mark, face));
+    const own = marks.filter((mark) => isMarkOf(mark, face));
+    const said = own.find((mark) => mark.isPerson);
+    const before = named.find(
+      (old) =>
+        isSameFace(old, face) &&
+        !own.some((mark) => !mark.isPerson && mark.personId === old.personId),
+    );
     db.insert(faces)
-      .values({ ...face, fileId, isConfirmed: Boolean(known), personId: known?.personId ?? null })
+      .values({
+        ...face,
+        fileId,
+        isConfirmed: Boolean(said) || Boolean(before?.isConfirmed),
+        personId: said?.personId ?? before?.personId ?? null,
+      })
       .run();
   }
 };
