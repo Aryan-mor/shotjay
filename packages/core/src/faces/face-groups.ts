@@ -22,6 +22,7 @@ import type { FileId } from "@packages/db/files/file-schema";
 import {
   groupFaces,
   guessSamePeople,
+  isAlike,
   joinGroups,
   type FaceGroup,
   type FaceToGroup,
@@ -31,6 +32,10 @@ import {
 const FACES_AT_ONCE = 500;
 
 const numbersOf = (vector: Uint8Array): Float32Array => new Float32Array(vector.slice().buffer);
+
+/** `isAlike` for vectors as they are saved. */
+export const areSavedAlike = (one: Uint8Array, other: Uint8Array): boolean =>
+  isAlike(numbersOf(one), numbersOf(other));
 
 const pictureOf = ({ at, fileId }: { at: number; fileId: FileId }): string => `${fileId}:${at}`;
 

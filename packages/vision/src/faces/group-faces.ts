@@ -61,6 +61,10 @@ const dot = (one: Float32Array, other: Float32Array): number => {
   return sum;
 };
 
+/** Whether two faces can be of one person. */
+export const isAlike = (one: Float32Array, other: Float32Array): boolean =>
+  dot(one, other) > SAME_PERSON;
+
 const canStart = ({ score, sharpness, side, turn }: FaceToGroup): boolean =>
   side >= STARTER.leastSide &&
   score >= STARTER.leastScore &&

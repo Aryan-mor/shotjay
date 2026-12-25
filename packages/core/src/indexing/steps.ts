@@ -23,7 +23,7 @@ import type { Measured } from "@packages/media/measure/measure-schema";
 import { tableFolderOf } from "@packages/media/picture/work-folder";
 import type { Split } from "@packages/media/split/split-schema";
 import { unpack } from "@packages/vision/vectors/vectors";
-import type { FaceGroups } from "../faces/face-groups";
+import { areSavedAlike, type FaceGroups } from "../faces/face-groups";
 import {
   cacheFolder,
   fileFaceFolder,
@@ -190,7 +190,7 @@ export const createSteps = ({
       if (!isWanted || !isStillRight(tx, main)) {
         return false;
       }
-      replaceFaces(tx, main.id, found);
+      replaceFaces(tx, main.id, found, areSavedAlike);
       finishJob(tx, main.id, "faces");
       return true;
     });

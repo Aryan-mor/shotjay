@@ -23,6 +23,7 @@ const listNamedFaces = (db: Connection, fileId: FileId) =>
       height: faces.height,
       isConfirmed: faces.isConfirmed,
       personId: people.id,
+      vector: faces.vector,
       width: faces.width,
       x: faces.x,
       y: faces.y,
@@ -32,24 +33,33 @@ const listNamedFaces = (db: Connection, fileId: FileId) =>
     .where(and(eq(faces.fileId, fileId), ne(people.name, "")))
     .all();
 
+const nearestFirst = <Item extends { at: number }>(items: readonly Item[], at: number): Item[] =>
+  items.toSorted((one, other) => Math.abs(one.at - at) - Math.abs(other.at - at));
+
 /**
  * Puts the faces of a new run in the place of the old ones, with what the user said about them. A
- * face with a name keeps it, also without a mark: naming a group leaves none.
+ * face with a name keeps it, also without a mark: naming a group leaves none. Only when it looks
+ * alike (`isAlike`), because after a cut someone else can be in the same place.
  */
 export const replaceFaces = (
   db: Connection,
   fileId: FileId,
   found: readonly (NewFace & { at: Milliseconds })[],
+  isAlike: (one: Uint8Array, other: Uint8Array) => boolean,
 ): void => {
   const named = listNamedFaces(db, fileId);
   db.delete(faces).where(eq(faces.fileId, fileId)).run();
   const marks = listMarks(db, fileId);
   for (const face of found) {
-    const own = marks.filter((mark) => isMarkOf(mark, face));
+    const own = nearestFirst(
+      marks.filter((mark) => isMarkOf(mark, face)),
+      face.at,
+    );
     const said = own.find((mark) => mark.isPerson);
-    const before = named.find(
+    const before = nearestFirst(named, face.at).find(
       (old) =>
         isSameFace(old, face) &&
+        isAlike(old.vector, face.vector) &&
         !own.some((mark) => !mark.isPerson && mark.personId === old.personId),
     );
     db.insert(faces)
