@@ -19,6 +19,8 @@ const WAIT_LIMIT = 15_000;
 interface WorkerControl {
   /** The worker ends when it gets a request for which this is true. */
   endsOn: (request: Request) => boolean;
+  /** The answer to a request waits for this. */
+  holds: (request: Request) => Promise<void>;
   /** The search model is there but cannot be used. */
   isModelBroken: boolean;
   starts: number;
@@ -42,11 +44,14 @@ const startTestWorker =
           if (control.endsOn(request)) {
             end();
           }
-          void (runTestModel(request, control.isModelBroken) ?? runTask(request)).then((reply) => {
-            if (isRunning) {
-              onMessage(reply);
-            }
-          });
+          void (runTestModel(request, control.isModelBroken) ?? runTask(request)).then(
+            async (reply) => {
+              await control.holds(request);
+              if (isRunning) {
+                onMessage(reply);
+              }
+            },
+          );
         });
       },
       stop: end,
@@ -70,15 +75,25 @@ const createTestModel = async (
 };
 
 /** A library and a folder for footage, both in a temporary folder. */
-export const createTestLibrary = async ({ hasModel = true, hasSpeech = false } = {}) => {
+export const createTestLibrary = async ({
+  hasFaces = false,
+  hasModel = true,
+  hasSpeech = false,
+} = {}) => {
   const root = await mkdtemp(path.join(tmpdir(), "shotjay-core-"));
   const footage = path.join(root, "footage");
   await mkdir(footage);
   const models: Models = {
+    faces: await createTestModel(path.join(root, "models"), hasFaces, "faces"),
     search: await createTestModel(path.join(root, "models"), hasModel, "search"),
     speech: await createTestModel(path.join(root, "models"), hasSpeech, "speech"),
   };
-  const control: WorkerControl = { endsOn: () => false, isModelBroken: false, starts: 0 };
+  const control: WorkerControl = {
+    endsOn: () => false,
+    holds: () => Promise.resolve(),
+    isModelBroken: false,
+    starts: 0,
+  };
   const searchControl: WorkerControl = { ...control };
   const speakerControl: WorkerControl = { ...control };
 
@@ -107,6 +122,8 @@ export const createTestLibrary = async ({ hasModel = true, hasSpeech = false } =
   };
 
   return {
+    /** What a caller that is not `run` works with. */
+    context: (): Library => library,
     breakModel: (): void => {
       control.isModelBroken = true;
       searchControl.isModelBroken = true;

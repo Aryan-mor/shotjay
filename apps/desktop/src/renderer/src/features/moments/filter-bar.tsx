@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import type { FolderSummary, SourceSummary } from "@/features/library/source-summary";
 import { SEARCH } from "@/sections";
+import type { CommandOutput } from "@packages/core/commands";
 import {
   Select,
   SelectContent,
@@ -13,6 +14,8 @@ import { isSearch, type MomentFilter } from "./moment-filter";
 interface Choice {
   change: MomentFilter;
   text: string;
+  /** Needed when two choices can have the same text. */
+  key?: string;
 }
 
 interface FilterFieldProps {
@@ -73,6 +76,14 @@ const listPlaces = (sources: readonly SourceSummary[]): Choice[] => [
   ]),
 ];
 
+/** Each choice adds one more person, who also has to be in the moment. */
+const listPeople = (filter: MomentFilter, names: CommandOutput<"people.names">): Choice[] => {
+  const chosen = filter.people ?? [];
+  return names
+    .filter(({ id }) => !chosen.includes(id))
+    .map(({ id, name }) => ({ change: { people: [...chosen, id] }, key: id, text: name }));
+};
+
 const fits = (filter: MomentFilter, { change }: Choice): boolean =>
   Object.entries(change).every(([field, value]) => filter[field as keyof MomentFilter] === value);
 
@@ -93,8 +104,8 @@ const FilterField = ({ choices, filter, name }: FilterFieldProps) => {
         <SelectValue placeholder={name} />
       </SelectTrigger>
       <SelectContent>
-        {choices.map(({ text }, index) => (
-          <SelectItem key={text} value={String(index)}>
+        {choices.map(({ key, text }, index) => (
+          <SelectItem key={key ?? text} value={String(index)}>
             <bdi>{text}</bdi>
           </SelectItem>
         ))}
@@ -105,12 +116,16 @@ const FilterField = ({ choices, filter, name }: FilterFieldProps) => {
 
 interface FilterBarProps {
   filter: MomentFilter;
+  names: CommandOutput<"people.names">;
   sources: readonly SourceSummary[];
 }
 
-export const FilterBar = ({ filter, sources }: FilterBarProps) => (
+export const FilterBar = ({ filter, names, sources }: FilterBarProps) => (
   <div className="flex flex-wrap gap-2">
     <FilterField choices={listPlaces(sources)} filter={filter} name="Folder" />
+    {names.length > 0 ? (
+      <FilterField choices={listPeople(filter, names)} filter={filter} name="Person" />
+    ) : null}
     <FilterField choices={KINDS} filter={filter} name="Kind" />
     <FilterField choices={QUALITIES} filter={filter} name="Quality" />
     <FilterField choices={PLACES} filter={filter} name="Place" />

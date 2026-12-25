@@ -142,6 +142,23 @@ Speech (part 5a) is built and waits for the owner to try it; what was built diff
 - Reels with order and range, and export as JSON, CSV and OpenTimelineIO.
 - `packages/mcp` from StoryPilot, on port 47661 so that both apps can run together. Only commands marked for agents are offered.
 
+**Status: reels and agent access built, not yet tried with a real agent.** Built while part 5c and the owner's checks of 5a and 5b are still open.
+
+- A reel item is a file and a range. A moment is added with its whole length; the best seconds can be taken with one press.
+- Export writes a new file into `exports/` and never replaces one. Reading a reel and its exports hold no names of people.
+- Cameras write a timecode into their files, and editors count from it. The timeline export therefore reads it from each video, so the drive must be connected for it.
+- Removing a folder from the library also removes its items from reels.
+
+**Not built:** paths relative to a folder. **Not tested:** opening the timeline in a video editor; drop-frame timecode of a real camera. The player on the Reels page plays the moment under an item, so seconds chosen outside of that moment are not played. A small camera copy that was put in a reel before its large file was added keeps its item, but loses its picture and playback.
+
+**Agent access.** A client in a test, and one against the unpacked build, built a 20-item reel, exported it, and could not delete it. No AI agent was connected yet, and the Claude Code setup command was not run.
+
+- One function in the core, `runForAgent`, holds the rules, so they do not depend on which tools are listed.
+- Names and spoken words are hidden until the user turns a switch on. Hidden means an agent cannot search for them either. Names in file and folder names, reel names and reel notes are not hidden.
+- An agent gets 200 moment ids at a time (500 at most), the details of 40 moments and thumbnails of 12, so that an answer stays under the 50,000 characters after which Claude Code puts it aside. A reel of more than about 140 items is over that.
+
+**Not built:** labels suggested by an agent, because no labels of a person exist yet.
+
 **Done when:** an agent builds a 20-shot reel through MCP without opening a raw file, cannot use a command that is only for people, and the exported timeline opens in at least one free editor.
 
 ## Phase 7: AI labels

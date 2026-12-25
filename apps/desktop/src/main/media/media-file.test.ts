@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { previewUrl, thumbnailUrl } from "../../shared/media-url";
+import { faceUrl, previewUrl, thumbnailUrl } from "../../shared/media-url";
 import { mediaFile, parseRange } from "./media-file";
 
 const LIBRARY = path.resolve("library");
@@ -17,8 +17,16 @@ describe("mediaFile", () => {
     );
   });
 
+  it("finds the pictures of faces", () => {
+    expect(mediaFile(faceUrl(FILE, SET), LIBRARY)).toBe(
+      path.join(LIBRARY, "faces", FILE, `${SET}.jpg`),
+    );
+  });
+
   it.each([
     "/library.sqlite",
+    `/faces/${FILE}/../../library.sqlite`,
+    `/faces/${FILE}/picture.jpg`,
     "/thumbs/../library.sqlite",
     `/thumbs/${FILE}/${SET}/..%2f..%2flibrary.sqlite`,
     `/thumbs/${FILE}/%2e%2e/1.jpg`,

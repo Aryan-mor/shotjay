@@ -70,6 +70,7 @@ export const estimateWork = (
   const work = listLaterWork(files).filter(({ step }) => steps.includes(step));
   const factors: Record<ContentStep, number> = {
     embed: slowness(work, "embed"),
+    faces: slowness(work, "faces"),
     measure: slowness(work, "measure"),
     speech: slowness(work, "speech"),
     split: slowness(work, "split"),

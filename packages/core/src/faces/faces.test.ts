@@ -1,0 +1,128 @@
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { makePhoto } from "@packages/media/test-media";
+import { FIND_FACES } from "../indexing/tasks";
+import { createTestLibrary, type TestLibrary } from "../test-library";
+
+let library: TestLibrary;
+
+const PHOTOS = ["ann-1.jpg", "ann-2.jpg", "bob-1.jpg"];
+
+const people = async () => (await library.run("people.list", {})).people;
+
+const counts = async () => (await people()).map(({ faces }) => faces);
+
+const search = (text: string) => library.run("moments.search", { text });
+
+beforeEach(async () => {
+  library = await createTestLibrary({ hasFaces: true });
+  for (const [seed, name] of PHOTOS.entries()) {
+    await makePhoto(path.join(library.footage, name), seed);
+  }
+  const { id } = await library.run("sources.add", { path: library.footage });
+  await library.settle();
+  await library.run("sources.start", { id });
+  await library.settle();
+  await vi.waitFor(async () => {
+    expect(await counts()).toEqual([2, 1]);
+  });
+});
+
+afterEach(async () => {
+  await library.dispose();
+});
+
+describe("people", () => {
+  it("can be named and found by their name", async () => {
+    const [ann, bob] = await people();
+    await library.run("people.rename", { id: ann?.id ?? "", name: "Ann" });
+    await library.run("people.rename", { id: bob?.id ?? "", name: "Bob" });
+
+    const found = await search("ann");
+    expect(found.people.map(({ name }) => name)).toEqual(["Ann"]);
+    expect(found.found).toHaveLength(2);
+    expect(found.found[0]?.reasons).toContain("person");
+    expect((await search("ann bob")).found).toEqual([]);
+
+    const momentId = found.found[0]?.id ?? "";
+    expect(await library.run("people.in-moment", { momentId })).toMatchObject([{ name: "Ann" }]);
+  });
+
+  it("are listed with the named ones first", async () => {
+    const [, bob] = await people();
+    await library.run("people.rename", { id: bob?.id ?? "", name: "Bob" });
+    expect(await counts()).toEqual([1, 2]);
+  });
+
+  it("can be joined and split, and both can be taken back", async () => {
+    const [ann, bob] = await people();
+    await library.run("people.join", { from: [bob?.id ?? ""], into: ann?.id ?? "" });
+    expect(await counts()).toEqual([3]);
+    expect(await library.run("people.undo", {})).toBe(true);
+    expect(await counts()).toEqual([2, 1]);
+
+    const { faces } = await library.run("people.read", { id: ann?.id ?? "" });
+    await library.run("people.split", { faceIds: [faces[0]?.id ?? ""] });
+    expect(await counts()).toEqual([1, 1, 1]);
+    // The two are alike, but the user said that they are not the same.
+    library.reopen();
+    await library.settle();
+    expect(await counts()).toEqual([1, 1, 1]);
+  });
+
+  it("can be hidden together, and shown by taking it back", async () => {
+    const hidden = async () => (await people()).map(({ isHidden }) => isHidden);
+    const [ann, bob] = await people();
+    await library.run("people.hide", { ids: [ann?.id ?? "", bob?.id ?? ""], isHidden: true });
+    expect(await hidden()).toEqual([true, true]);
+    await library.run("people.undo", {});
+    expect(await hidden()).toEqual([false, false]);
+  });
+
+  it("can be said to be different people, and that can be taken back", async () => {
+    const [ann, bob] = await people();
+    await library.run("people.apart", { into: ann?.id ?? "", one: bob?.id ?? "" });
+    expect(await library.run("people.suggestions", {})).toEqual([]);
+    expect(await library.run("people.undo", {})).toBe(true);
+    expect(await counts()).toEqual([2, 1]);
+  });
+
+  it("are not saved by a search that ends after all face data was deleted", async () => {
+    await library.run("people.delete-all", {});
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let isHolding = false;
+    library.control.holds = async ({ name }) => {
+      if (name === FIND_FACES.name) {
+        isHolding = true;
+        await held;
+      }
+    };
+    await library.run("people.turn-on", {});
+    await vi.waitFor(() => {
+      expect(isHolding).toBe(true);
+    });
+
+    await library.run("people.delete-all", {});
+    release();
+    await library.settle();
+    expect(await library.run("people.list", {})).toEqual({ areOff: true, people: [] });
+  });
+
+  it("are gone for good after all face data is deleted, until it is turned on again", async () => {
+    await library.run("people.delete-all", {});
+    await library.settle();
+    expect(await library.run("people.list", {})).toEqual({ areOff: true, people: [] });
+    library.reopen();
+    await library.settle();
+    expect(await people()).toEqual([]);
+
+    await library.run("people.turn-on", {});
+    await library.settle();
+    await vi.waitFor(async () => {
+      expect(await counts()).toEqual([2, 1]);
+    });
+  });
+});

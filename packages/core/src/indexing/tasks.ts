@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { faceSchema } from "@packages/db/faces/face-schema";
+import { colorProfileSchema } from "@packages/db/files/color-profile-schema";
 import { mediaKindSchema, millisecondsSchema } from "@packages/db/files/file-schema";
 import { vectorSchema } from "@packages/db/moments/vector-schema";
 import { languageSchema, sentenceSchema } from "@packages/db/speech/speech-schema";
@@ -108,6 +110,31 @@ export const TRANSCRIBE = defineTask({
   }),
   name: "transcribe",
   output: z.array(sentenceSchema),
+});
+
+export const FIND_FACES = defineTask({
+  input: z.object({
+    file: z.string(),
+    height: z.number().int().positive(),
+    /** The folder with the face model. */
+    model: z.string(),
+    /** Where the small pictures of the faces go. */
+    pictures: z.string(),
+    profile: colorProfileSchema,
+    /** Where the color tables for ffmpeg are kept. */
+    tableFolder: z.string(),
+    /** The times of the frames to look at, in milliseconds. Null for a photo. */
+    times: z.array(millisecondsSchema).nullable(),
+    width: z.number().int().positive(),
+  }),
+  name: "find-faces",
+  output: z.array(faceSchema.extend({ at: millisecondsSchema })),
+});
+
+export const TIMECODE = defineTask({
+  input: z.object({ file: z.string() }),
+  name: "timecode",
+  output: z.string().nullable(),
 });
 
 export const requestSchema = z.object({

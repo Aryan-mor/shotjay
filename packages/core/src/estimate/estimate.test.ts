@@ -16,6 +16,7 @@ const clip = (index: number, change: Partial<WorkItem> = {}): WorkItem => ({
   copyOf: null,
   duration: millisecondsSchema.parse(60_000),
   embed: null,
+  faces: null,
   frameRate: frameRateSchema.parse("50/1"),
   hasSound: false,
   height: 2160,
@@ -39,7 +40,7 @@ describe("estimateWork", () => {
     expect(half.percent).toBeGreaterThan(0);
     expect(half.percent).toBeLessThan(100);
     expect(
-      estimateWork([clip(1, { embed: DONE, measure: DONE, split: DONE })], TO_DO),
+      estimateWork([clip(1, { embed: DONE, faces: DONE, measure: DONE, split: DONE })], TO_DO),
     ).toMatchObject({
       percent: 100,
       timeLeft: 0,
@@ -55,7 +56,7 @@ describe("estimateWork", () => {
   });
 
   it("leaves out a step that cannot run now", () => {
-    const file = clip(1, { measure: DONE, split: DONE });
+    const file = clip(1, { faces: DONE, measure: DONE, split: DONE });
     const steps = JOB_STEPS.filter((step) => step !== "embed");
     expect(estimateWork([file], TO_DO).percent).toBeLessThan(100);
     expect(estimateWork([file], { steps })).toMatchObject({ percent: 100, timeLeft: 0 });

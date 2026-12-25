@@ -4,7 +4,7 @@ import { LABELS } from "@packages/db/moments/labels";
 
 /** Which moments the address asks for. */
 export type MomentFilter = CommandInput<"moments.find"> &
-  Partial<Pick<CommandInput<"moments.search">, "searchIn" | "text" | "withMoods">> & {
+  Partial<Pick<CommandInput<"moments.search">, "searchIn" | "text" | "withMoods" | "withNames">> & {
     /** The id of a moment. Finds others that look like it. */
     like?: string | undefined;
     /** The path of a picture of the user. Finds moments that look like it. */
@@ -24,6 +24,11 @@ const placesOf = (value: unknown): [SearchIn, ...SearchIn[]] | undefined => {
   return first && places.length < SEARCH_IN.length ? [first, ...others] : undefined;
 };
 
+const textsOf = (value: unknown): string[] | undefined => {
+  const texts = Array.isArray(value) ? value.flatMap((item) => textOf(item) ?? []) : [];
+  return texts.length > 0 ? texts : undefined;
+};
+
 /** The core checks these values again. Here they only need the right type. */
 export const toMomentFilter = ({
   folder,
@@ -31,6 +36,7 @@ export const toMomentFilter = ({
   like,
   minQuality,
   order,
+  people,
   picture,
   place,
   searchIn,
@@ -38,12 +44,14 @@ export const toMomentFilter = ({
   text,
   time,
   withMoods,
+  withNames,
 }: Record<string, unknown>): MomentFilter => ({
   folder: textOf(folder),
   kind: oneOf(kind, ["photo", "video"]),
   like: textOf(like),
   minQuality: typeof minQuality === "number" ? minQuality : undefined,
   order: oneOf(order, ["best"]),
+  people: textsOf(people),
   picture: textOf(picture),
   place: oneOf(place, LABELS.place),
   searchIn: placesOf(searchIn),
@@ -52,6 +60,7 @@ export const toMomentFilter = ({
   text: typeof text === "number" ? String(text) : textOf(text),
   time: oneOf(time, LABELS.time),
   withMoods: withMoods === false ? false : undefined,
+  withNames: withNames === false ? false : undefined,
 });
 
 /** The answer has an order of its own: what fits best comes first. */

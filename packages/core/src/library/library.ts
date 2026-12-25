@@ -5,6 +5,8 @@ import { addMissingJobs, restartOldSteps } from "@packages/db/jobs/query";
 import { readLanguages } from "@packages/db/library/query";
 import { listSources } from "@packages/db/sources/query";
 import { WORK_FOLDER } from "@packages/media/picture/work-folder";
+import { createFaceGroups, type FaceGroups } from "../faces/face-groups";
+import { createFaceHistory, type FaceHistory } from "../faces/face-history";
 import { createQueue, type Queue } from "../indexing/queue";
 import { createWorker, type StartWorker, type Worker } from "../indexing/worker";
 import { MODEL_IDS, type Models } from "../models/models";
@@ -17,6 +19,8 @@ export interface Library extends Hearing {
   /** Stops the work and then closes the database. */
   close: () => void;
   db: Database;
+  faceGroups: FaceGroups;
+  faceHistory: FaceHistory;
   folder: string;
   models: Models;
   queue: Queue;
@@ -62,8 +66,10 @@ export const openLibrary = ({
   const searcher = createWorker(startSearcher);
   const speaker = createWorker(startSpeaker);
   const search = createSearch({ db, model: models.search, worker: searcher });
+  const faceGroups = createFaceGroups(db);
   const queue = createQueue({
     db,
+    faceGroups,
     folder,
     models,
     onChange,
@@ -93,6 +99,8 @@ export const openLibrary = ({
       closeDatabase(db);
     },
     db,
+    faceGroups,
+    faceHistory: createFaceHistory(),
     folder,
     models,
     queue,

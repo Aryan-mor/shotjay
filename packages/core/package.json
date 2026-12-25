@@ -8,9 +8,11 @@
     "test": "vitest run"
   },
   "exports": {
+    "./agents/*": "./src/agents/*.ts",
     "./commands": "./src/commands.ts",
     "./define-command": "./src/define-command.ts",
     "./estimate/*": "./src/estimate/*.ts",
+    "./faces/*": "./src/faces/*.ts",
     "./files/*": "./src/files/*.ts",
     "./indexing/*": "./src/indexing/*.ts",
     "./library/*": "./src/library/*.ts",
@@ -18,9 +20,11 @@
     "./moments/*": "./src/moments/*.ts",
     "./previews/*": "./src/previews/*.ts",
     "./problem": "./src/problem.ts",
+    "./reels/*": "./src/reels/*.ts",
     "./search/*": "./src/search/*.ts",
     "./sources/*": "./src/sources/*.ts",
-    "./speech/*": "./src/speech/*.ts"
+    "./speech/*": "./src/speech/*.ts",
+    "./test-library": "./src/test-library.ts"
   },
   "dependencies": {
     "@packages/db": "workspace:*",

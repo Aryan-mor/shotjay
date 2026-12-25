@@ -1,18 +1,22 @@
 import { z } from "zod";
 import type { CommandEffect, CoreContext } from "./define-command";
+import { FACE_COMMANDS } from "./faces/face-commands";
 import { FILE_COMMANDS } from "./files/file-commands";
 import { INDEXING_COMMANDS } from "./indexing/indexing-commands";
 import { MODEL_COMMANDS } from "./models/model-commands";
 import { MOMENT_COMMANDS } from "./moments/moment-commands";
 import { toProblem, type Problem } from "./problem";
+import { REEL_COMMANDS } from "./reels/reel-commands";
 import { SOURCE_COMMANDS } from "./sources/source-commands";
 import { SPEECH_COMMANDS } from "./speech/speech-commands";
 
 const COMMANDS = {
+  ...FACE_COMMANDS,
   ...FILE_COMMANDS,
   ...INDEXING_COMMANDS,
   ...MODEL_COMMANDS,
   ...MOMENT_COMMANDS,
+  ...REEL_COMMANDS,
   ...SOURCE_COMMANDS,
   ...SPEECH_COMMANDS,
 };
@@ -24,7 +28,7 @@ export type CommandOutput<Name extends CommandName> = Awaited<ReturnType<Command
 export type CommandResult<Name extends CommandName> =
   Problem | { ok: true; value: CommandOutput<Name> };
 
-interface CommandInfo {
+export interface CommandInfo {
   agents: boolean;
   description: string;
   effect: CommandEffect;

@@ -16,7 +16,23 @@ best in English and Persian; other languages are understood by the model but hav
 It also writes down what is said, so that you can find a sentence by typing a part of it. You choose the
 languages of your footage, out of more than 70, and the app downloads the speech models for them after
 asking (36 MB for Persian and English, about 35 MB for each further group of languages). Only Persian and
-English have been tried. It cannot search by people or by text that is visible in a picture yet. See the
+English have been tried.
+
+It groups the faces in your footage. You give a group a name, and then find that person by typing the name,
+also together with what you look for. This needs two face models, downloaded once after asking (39 MB).
+Faces and names stay in the folder of your library, and you can delete all of them in Settings.
+
+You can collect moments in a reel, put them in order, choose the seconds of each, and export the list
+as OpenTimelineIO, CSV or JSON into the `exports` folder of the library. The timeline has not been opened
+in a video editor yet.
+
+Your own agent, such as Claude Code, can search the library and build reels through
+[MCP](https://modelcontextprotocol.io). This is off until you turn it on in Settings, works only on this
+computer and needs a key that the app copies for you. An agent cannot delete a reel, change your folders
+or name people, and it gets no names of people and no spoken words unless you allow that. What an agent
+with a cloud model reads leaves your computer: thumbnails, and the names of files and folders.
+
+It cannot search by text that is visible in a picture yet. See the
 [design](docs/plans/2026-12-24-shotjay-design.md) for what it will do, and the
 [plan](docs/plans/2026-12-24-shotjay-plan.md) for the order.
 
@@ -43,8 +59,9 @@ administrator rights. The installer is not signed yet, so Windows may warn about
 | `packages/core`   | Commands and the indexing queue                                |
 | `packages/db`     | SQLite tables, queries and migrations                          |
 | `packages/media`  | Reads videos and photos with ffprobe and ffmpeg                |
+| `packages/mcp`    | Offers the commands to agents                                  |
 | `packages/speech` | Speech recognition with tinyasr, without a database            |
-| `packages/vision` | The search model, its download and its vectors                 |
+| `packages/vision` | The search and face models, their download and vectors         |
 | `packages/ui`     | shadcn/ui components, the theme and the icon                   |
 | `docs`            | Design, plan and coding rules                                  |
 

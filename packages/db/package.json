@@ -10,13 +10,15 @@
   },
   "exports": {
     "./copies/*": "./src/copies/*.ts",
+    "./faces/*": "./src/faces/*.ts",
     "./database": "./src/database.ts",
     "./files/*": "./src/files/*.ts",
     "./jobs/*": "./src/jobs/*.ts",
     "./library/*": "./src/library/*.ts",
     "./moments/*": "./src/moments/*.ts",
     "./speech/*": "./src/speech/*.ts",
-    "./sources/*": "./src/sources/*.ts"
+    "./sources/*": "./src/sources/*.ts",
+    "./reels/*": "./src/reels/*.ts"
   },
   "dependencies": {
     "drizzle-orm": "1.0.0-rc.6",

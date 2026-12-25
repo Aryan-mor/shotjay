@@ -32,7 +32,7 @@ export const LIBRARY: Section = {
 export const SEARCH: Section = {
   icon: Search,
   path: "/search",
-  plans: ["Find a person by name", "Filter by shot size and by date"],
+  plans: ["Filter by shot size and by date"],
   summary:
     "Every moment Shotjay found in your videos and photos. Describe one, or search with a picture.",
   title: "Search",
@@ -41,11 +41,7 @@ export const SEARCH: Section = {
 export const PEOPLE: Section = {
   icon: UsersRound,
   path: "/people",
-  plans: [
-    "See the same face grouped together",
-    "Give a group a name, so you can search for it",
-    "Join two groups, or take out a wrong face",
-  ],
+  plans: [],
   summary: "The faces in your footage. Names stay on this computer.",
   title: "People",
 };
@@ -53,11 +49,7 @@ export const PEOPLE: Section = {
 export const REELS: Section = {
   icon: Clapperboard,
   path: "/reels",
-  plans: [
-    "Collect moments and put them in order",
-    "Choose the seconds you want from each one",
-    "Export the list for your video editor",
-  ],
+  plans: [],
   summary: "Ordered lists of moments, ready for the edit.",
   title: "Reels",
 };
@@ -73,10 +65,7 @@ export const INDEXING: Section = {
 export const SETTINGS: Section = {
   icon: Settings,
   path: "/settings",
-  plans: [
-    "Turn on AI labels, with a model on this computer or a service you choose",
-    "Let your own agent search and build reels",
-  ],
+  plans: ["Turn on AI labels, with a model on this computer or a service you choose"],
   summary: "How Shotjay looks and works on this computer.",
   title: "Settings",
 };

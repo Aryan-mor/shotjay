@@ -53,7 +53,7 @@ export const INDEXING_COMMANDS = {
     input: z.object({}),
     run: ({ db, models, queue }) => {
       const steps = countJobs(db);
-      const possible = possibleSteps(models);
+      const possible = possibleSteps(db, models);
       const total = (field: keyof typeof steps.identify): number =>
         possible.reduce((sum, step) => sum + steps[step][field], 0);
       const { percent, timeLeft } = estimateWork(listWork(db), {

@@ -2,6 +2,8 @@ import { and, eq, exists, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { countWhere } from "../count-where";
 import type { Connection } from "../database";
+import type { PersonId } from "../faces/face-schema";
+import { faces } from "../faces/table";
 import { effectiveProfile, ofFileFolder } from "../files/effective-profile";
 import type { FileId, MediaKind, Milliseconds } from "../files/file-schema";
 import { files } from "../files/table";
@@ -67,6 +69,8 @@ export interface MomentFilter extends Labels {
   kind?: MediaKind | undefined;
   /** Leaves out moments that were measured and are worse. */
   minQuality?: number | undefined;
+  /** All of them are in the moment. */
+  people?: readonly PersonId[] | undefined;
   sourceId?: SourceId | undefined;
 }
 
@@ -87,8 +91,28 @@ const hasLabels = (db: Connection, wanted: Labels) =>
     return value && exists(db.select({ value: labels.value }).from(labels).where(label));
   });
 
-const fits = (db: Connection, { folder, kind, minQuality, sourceId, ...wanted }: MomentFilter) =>
+const hasPeople = (db: Connection, wanted: readonly PersonId[]) =>
+  wanted.map((person) =>
+    exists(
+      db
+        .select({ id: faces.id })
+        .from(faces)
+        .where(
+          and(
+            eq(faces.fileId, moments.fileId),
+            eq(faces.personId, person),
+            sql`${faces.at} between ${moments.start} and ${moments.end}`,
+          ),
+        ),
+    ),
+  );
+
+const fits = (
+  db: Connection,
+  { folder, kind, minQuality, people = [], sourceId, ...wanted }: MomentFilter,
+) =>
   and(
+    ...hasPeople(db, people),
     ...hasLabels(db, wanted),
     sourceId && eq(files.sourceId, sourceId),
     folder ? isInFolder(folder) : undefined,

@@ -65,23 +65,31 @@ changes.
   tokens of a real person in it. Tests make their own clips.
 - **Packages.** `apps/desktop`: Electron app. `packages/core`: commands and the queue, no Electron.
   `packages/db`: tables, queries, migrations. `packages/media`: reads files with ffprobe and ffmpeg.
-  `packages/vision`: the search model, its download and its vectors, no database. `packages/ui`:
+  `packages/vision`: the search and face models, their download and their vectors, no database. `packages/ui`:
   shadcn/ui components, the theme and the icon, no app logic. `packages/speech`: tinyasr, its model
-  files and what is said in a sound, no database. The design lists the packages that follow.
+  files and what is said in a sound, no database. `packages/mcp`: the server for agents. The design lists the packages that follow.
   Create one only when its first code lands.
 - **Commands.** Everything the user can do with saved data is a command in `packages/core`, listed in
   `commands.ts`. Each one checks its input with Zod and says whether agents may use it. In the renderer,
   `loadCommand` is for loaders and `useAction` for buttons.
+- **Agents.** `packages/mcp` offers commands through `runForAgent` (`packages/core/src/agents`). A new
+  command that gives names of people or spoken words, or can be used to test for them, must be handled
+  there. A command with a long answer needs a limit for agents.
 - **Indexer.** `src/indexer` runs in its own process, gets one task at a time and answers. It never
   opens the database: the core saves each answer in one transaction. A second process of the same kind
   only answers searches, so that they do not wait for a file, and a third one only recognizes speech,
   one file at a time.
-- **Steps.** `identify`, `split`, `embed`, `measure`, `speech`, in this order. A new step version runs the step again. The
+- **Steps.** `identify`, `split`, `embed`, `measure`, `faces`, `speech`, in this order. A new step version runs the step again. The
   costs in `packages/core/src/estimate/costs.ts` come from a real run: measure again when a step changes.
 - **Pictures in the UI.** They come from `shotjay://library`, see `src/main/media`. An address has a
   fixed form, and nothing outside the thumbnails and previews can be read.
 - **Database.** Change a table, then run `pnpm --filter @packages/db db:generate`. Never
   edit a migration that was released.
+- **Reels.** A reel item is a file and a range, never a moment id, so a new split does not change a reel.
+  Exports only add files in the library's `exports/` folder. The timeline counts from the timecode of
+  each video, which is read at export time.
+- **Faces.** The user's say about a face (`face_marks`) outlives a new run, so apply it wherever faces
+  are saved or grouped. Delete all face data must also stop a search that is running.
 - **Speech.** `packages/speech/wasm` holds `tinyasr.wasm` as built by its project; the build copies it
   next to the main bundle. Corrections of the user live in `speech_marks` and outlive a new run.
   `speech_text` is an FTS5 table that a hand-written migration made. The languages are listed in

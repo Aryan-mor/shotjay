@@ -20,3 +20,12 @@ export const pictureFile = (
   set: PictureSet,
   at: Milliseconds,
 ): string => path.join(filePictureFolder(library, id), set, `${at}.jpg`);
+
+/** Small pictures of faces are at `faces/<file>/<face>.jpg`, so that all can be deleted. */
+export const faceFolder = (library: string): string => path.join(library, "faces");
+
+export const fileFaceFolder = (library: string, id: FileId): string =>
+  path.join(faceFolder(library), id);
+
+/** Where exported reels go. Nothing in it is deleted by the app. */
+export const exportFolder = (library: string): string => path.join(library, "exports");

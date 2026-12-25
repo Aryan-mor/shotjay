@@ -9,6 +9,7 @@
   },
   "exports": {
     "./encode/*": "./src/encode/*.ts",
+    "./faces/*": "./src/faces/*.ts",
     "./model/*": "./src/model/*.ts",
     "./vectors/*": "./src/vectors/*.ts"
   },

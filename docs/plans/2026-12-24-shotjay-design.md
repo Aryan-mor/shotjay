@@ -218,7 +218,7 @@ The index is most useful when an agent can plan a film with it. Everything the u
 | Suggest labels, saved with the source `agent` | Name, join or split people                     |
 
 - The server runs inside the app on this computer only, is off at first and needs a key.
-- **An agent can pass on what it reads.** If it uses a cloud model, thumbnails, names and spoken words leave the computer. Turning on agent access says this as plainly as the switch for AI labels, and offers to hide names and spoken words from agents.
+- **An agent can pass on what it reads.** If it uses a cloud model, thumbnails, names and spoken words leave the computer. Turning on agent access says this as plainly as the switch for AI labels. Names and spoken words are hidden from agents until the user allows them; hidden words cannot be searched for either.
 - An export by an agent goes only to the library's `exports/` folder.
 
 ## Export

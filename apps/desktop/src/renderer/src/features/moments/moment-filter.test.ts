@@ -19,6 +19,12 @@ describe("toMomentFilter", () => {
     expect(toMomentFilter({ searchIn: [] })).toEqual({});
   });
 
+  it("keeps the people, and that names are not wanted", () => {
+    const address = { people: ["an id"], text: "Ann", withNames: false };
+    expect(toMomentFilter(address)).toEqual(address);
+    expect(toMomentFilter({ people: [], withNames: true })).toEqual({});
+  });
+
   it("takes a number for a text, because that is how an address gives it", () => {
     expect(toMomentFilter({ text: 189 })).toEqual({ text: "189" });
   });

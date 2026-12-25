@@ -1,0 +1,26 @@
+{
+  "name": "@packages/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "exports": {
+    "./address": "./src/address.ts",
+    "./mcp-link": "./src/mcp-link.ts",
+    "./setup-text": "./src/setup-text.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@packages/core": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@packages/media": "workspace:*",
+    "vitest": "^5.1.2"
+  }
+}
