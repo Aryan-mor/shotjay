@@ -118,6 +118,8 @@ export const FACE_COMMANDS = {
       faceHistory.forget();
       queue.startMore();
       await rm(faceFolder(folder), { force: true, maxRetries: 3, recursive: true });
+      // A running search can still write pictures. It removes them itself when it ends.
+      await queue.faceSearchesDone();
     },
   }),
   "people.in-moment": defineCommand({

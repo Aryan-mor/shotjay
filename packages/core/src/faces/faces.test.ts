@@ -137,15 +137,20 @@ describe("people", () => {
       expect(pictures).not.toBe("");
     });
 
-    await library.run("people.delete-all", {});
+    let isDone = false;
+    const deleting = library.run("people.delete-all", {}).then(() => {
+      isDone = true;
+    });
+    await vi.waitFor(() => {
+      expect(existsSync(path.dirname(pictures))).toBe(false);
+    });
     // The process writes its pictures only now.
     await mkdir(pictures, { recursive: true });
     await writeFile(path.join(pictures, "late.jpg"), "a face");
+    expect(isDone).toBe(false);
     release();
-    await library.settle();
-    await vi.waitFor(() => {
-      expect(existsSync(pictures)).toBe(false);
-    });
+    await deleting;
+    expect(existsSync(pictures)).toBe(false);
   });
 
   it("are not saved by a search that ends after all face data was deleted", async () => {
@@ -166,8 +171,12 @@ describe("people", () => {
       expect(isHolding).toBe(true);
     });
 
-    await library.run("people.delete-all", {});
+    const deleting = library.run("people.delete-all", {});
+    await vi.waitFor(async () => {
+      expect(await library.run("people.list", {})).toMatchObject({ areOff: true });
+    });
     release();
+    await deleting;
     await library.settle();
     expect(await library.run("people.list", {})).toEqual({ areOff: true, people: [] });
   });

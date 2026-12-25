@@ -83,4 +83,31 @@ describe("replaceFaces", () => {
     replaceFaces(db, ID, [face(5000, 1), face(5500, 2)], isAlike);
     expect(peopleAt()).toEqual([ann, bob]);
   });
+
+  const confirmed = () => {
+    const ann = createPerson(db);
+    const bob = createPerson(db);
+    saveMark(db, { ...face(5000, 1), fileId: ID }, ann, true);
+    saveMark(db, { ...face(6000, 2), fileId: ID }, bob, true);
+    replaceFaces(db, ID, [face(5000, 1), face(6000, 2)], isAlike);
+    return ann;
+  };
+
+  it("does not apply what was said about someone else after the pictures moved", () => {
+    const ann = confirmed();
+    replaceFaces(db, ID, [face(5600, 1)], isAlike);
+    expect(peopleAt()).toEqual([ann]);
+  });
+
+  it("does not confirm a stranger", () => {
+    confirmed();
+    replaceFaces(db, ID, [face(5600, 3)], isAlike);
+    expect(peopleAt()).toEqual([null]);
+  });
+
+  it("keeps what was said about the same picture, even if the face now looks different", () => {
+    const ann = confirmed();
+    replaceFaces(db, ID, [face(5000, 3)], isAlike);
+    expect(peopleAt()).toEqual([ann]);
+  });
 });

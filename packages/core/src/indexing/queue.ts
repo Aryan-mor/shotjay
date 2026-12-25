@@ -60,6 +60,8 @@ export const createQueue = ({
   const foldersToScan = new Set<SourceId>();
   const scanning = new Set<SourceId>();
   const running = new Map<FileId, NextJob>();
+  /** Each ends when its pictures are saved or removed. */
+  const faceSearches = new Set<Promise<void>>();
   let isPaused = readIsPaused(db);
   let isClosed = false;
   /** Files were added, changed or removed, so there can be other copies now. */
@@ -210,9 +212,10 @@ export const createQueue = ({
       return false;
     }
     running.set(job.fileId, job);
-    void work(job)
+    const done = work(job)
       .catch(stopWithProblem)
       .finally(() => {
+        let cleanup: Promise<void> | undefined;
         running.delete(job.fileId);
         hasNewFaces ||= job.step === "faces";
         if (job.step === "identify") {
@@ -220,10 +223,15 @@ export const createQueue = ({
         } else if (job.step === "split") {
           void cleanFilePictures(pictures, job.fileId).catch(ignoreLeftovers);
         } else if (job.step === "faces") {
-          void cleanFileFaces(pictures, job.fileId).catch(ignoreLeftovers);
+          cleanup = cleanFileFaces(pictures, job.fileId).catch(ignoreLeftovers);
         }
         startMore();
+        return cleanup;
       });
+    if (job.step === "faces") {
+      faceSearches.add(done);
+      void done.finally(() => faceSearches.delete(done));
+    }
     return true;
   };
 
@@ -308,6 +316,10 @@ export const createQueue = ({
       isClosed = true;
       speaker.stop();
       worker.stop();
+    },
+    /** Waits for the face searches that are running now. */
+    faceSearchesDone: async (): Promise<void> => {
+      await Promise.all(faceSearches);
     },
     /** Also tries again after a problem that stopped everything. */
     continue: (): void => {
