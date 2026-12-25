@@ -40,15 +40,16 @@ export const listMarks = (db: Connection, fileId?: FileId): FaceMark[] =>
 /** Remembers that a face is a person, or is not. A newer word replaces an older one. */
 export const saveMark = (
   db: Connection,
-  face: Place & { fileId: FileId },
+  face: Place & Pick<FaceMark, "fileId" | "vector">,
   personId: PersonId,
   isPerson: boolean,
 ): void => {
-  const mark = { ...middleOf(face), fileId: face.fileId, isPerson, personId };
+  const { fileId, vector } = face;
+  const mark = { ...middleOf(face), fileId, isPerson, personId, vector };
   db.insert(faceMarks)
     .values(mark)
     .onConflictDoUpdate({
-      set: { isPerson },
+      set: { isPerson, vector },
       target: [faceMarks.fileId, faceMarks.at, faceMarks.x, faceMarks.y, faceMarks.personId],
     })
     .run();

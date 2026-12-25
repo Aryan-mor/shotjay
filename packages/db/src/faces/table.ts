@@ -65,6 +65,8 @@ export const faceMarks = sqliteTable(
     personId: personId("person_id")
       .notNull()
       .references(() => people.id, { onDelete: "cascade" }),
+    /** How the face looked. Null in marks from before this was kept. */
+    vector: checkedBytes(faceVectorSchema)("vector"),
     /** The middle of the box, in shares of the picture. */
     x: real("x").notNull(),
     y: real("y").notNull(),

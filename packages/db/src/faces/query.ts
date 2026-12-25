@@ -1,4 +1,4 @@
-import { and, between, count, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, between, count, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import type { Connection } from "../database";
 import type { FileId, Milliseconds } from "../files/file-schema";
@@ -16,14 +16,12 @@ const inParts = <Item>(items: readonly Item[]): Item[][] =>
     items.slice(part * ROWS_AT_ONCE, (part + 1) * ROWS_AT_ONCE),
   );
 
-/** The faces of a file that are in a group, before a new run replaces them. */
-const listOldFaces = (db: Connection, fileId: FileId) =>
+const listNamedFaces = (db: Connection, fileId: FileId) =>
   db
     .select({
       at: faces.at,
       height: faces.height,
       isConfirmed: faces.isConfirmed,
-      name: people.name,
       personId: people.id,
       vector: faces.vector,
       width: faces.width,
@@ -32,7 +30,7 @@ const listOldFaces = (db: Connection, fileId: FileId) =>
     })
     .from(faces)
     .innerJoin(people, eq(people.id, faces.personId))
-    .where(eq(faces.fileId, fileId))
+    .where(and(eq(faces.fileId, fileId), ne(people.name, "")))
     .all();
 
 const nearestFirst = <Item extends { at: number }>(items: readonly Item[], at: number): Item[] =>
@@ -47,19 +45,8 @@ type IsAlike = (one: Uint8Array, other: Uint8Array) => boolean;
 const stillFits = (
   mark: FaceMark,
   face: NewFace & { at: Milliseconds },
-  old: ReturnType<typeof listOldFaces>,
   isAlike: IsAlike,
-): boolean => {
-  if (mark.at === face.at) {
-    return true;
-  }
-  // shortcut: a mark whose face an earlier run lost goes by place alone; keep a vector in the mark
-  // if that happens in practice.
-  const about = nearestFirst(old, mark.at).find(
-    (one) => one.isConfirmed && one.personId === mark.personId && isMarkOf(mark, one),
-  );
-  return !about || isAlike(about.vector, face.vector);
-};
+): boolean => mark.at === face.at || !mark.vector || isAlike(mark.vector, face.vector);
 
 /**
  * Puts the faces of a new run in the place of the old ones, with what the user said about them. A
@@ -72,8 +59,7 @@ export const replaceFaces = (
   found: readonly (NewFace & { at: Milliseconds })[],
   isAlike: IsAlike,
 ): void => {
-  const old = listOldFaces(db, fileId);
-  const named = old.filter(({ name }) => name !== "");
+  const named = listNamedFaces(db, fileId);
   db.delete(faces).where(eq(faces.fileId, fileId)).run();
   const marks = listMarks(db, fileId);
   for (const face of found) {
@@ -81,7 +67,7 @@ export const replaceFaces = (
       marks.filter((mark) => isMarkOf(mark, face)),
       face.at,
     );
-    const said = own.find((mark) => mark.isPerson && stillFits(mark, face, old, isAlike));
+    const said = own.find((mark) => mark.isPerson && stillFits(mark, face, isAlike));
     const before = nearestFirst(named, face.at).find(
       (old) =>
         isSameFace(old, face) &&

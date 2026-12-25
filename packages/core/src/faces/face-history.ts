@@ -60,9 +60,9 @@ export const createFaceHistory = () => {
         for (const file of before.files) {
           removeMarks(tx, file);
         }
-        for (const { at, fileId, isPerson, personId, x, y } of before.marks) {
+        for (const { isPerson, personId, ...place } of before.marks) {
           ensurePerson(tx, personId);
-          saveMark(tx, { at, fileId, height: 0, width: 0, x, y }, personId, isPerson);
+          saveMark(tx, { ...place, height: 0, width: 0 }, personId, isPerson);
         }
       });
       last = undefined;

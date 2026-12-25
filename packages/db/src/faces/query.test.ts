@@ -97,10 +97,16 @@ describe("replaceFaces", () => {
     const ann = confirmed();
     replaceFaces(db, ID, [face(5600, 1)], isAlike);
     expect(peopleAt()).toEqual([ann]);
+    // And again, now that the old faces are gone.
+    replaceFaces(db, ID, [face(5600, 1)], isAlike);
+    expect(peopleAt()).toEqual([ann]);
   });
 
   it("does not confirm a stranger", () => {
     confirmed();
+    replaceFaces(db, ID, [face(5600, 3)], isAlike);
+    expect(peopleAt()).toEqual([null]);
+    // And again, now that the old faces are gone.
     replaceFaces(db, ID, [face(5600, 3)], isAlike);
     expect(peopleAt()).toEqual([null]);
   });
