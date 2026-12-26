@@ -18,6 +18,12 @@ tsconfig option.
 - Adding a file or helper, moving code, refactoring: [docs/rules/structure.md](docs/rules/structure.md)
 - Fixing an error or failing build: [docs/rules/debugging.md](docs/rules/debugging.md)
 
+## Finding code
+
+If `graphify-out/graph.json` exists, ask the graph before you grep or read many files:
+`graphify query "<question>"`, `graphify explain "<name>"`, `graphify path "<a>" "<b>"`.
+After changing code, run `graphify update .`.
+
 ## Code
 
 - ESLint enforces the basics (no `any`, `===`, `??`, no floating promises, exhaustive
