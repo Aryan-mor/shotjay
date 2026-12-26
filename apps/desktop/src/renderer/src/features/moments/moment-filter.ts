@@ -17,6 +17,10 @@ const textOf = (value: unknown): string | undefined =>
 const oneOf = <Value extends string>(value: unknown, values: readonly Value[]): undefined | Value =>
   values.find((known) => known === value);
 
+/** As 2024-05-01. A date field gives years such as 0002 while the user still types one. */
+const dayOf = (value: unknown): string | undefined =>
+  typeof value === "string" && /^(19|2\d)\d{2}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+
 /** Undefined means everywhere, so that the address stays short. */
 const placesOf = (value: unknown): [SearchIn, ...SearchIn[]] | undefined => {
   const places = SEARCH_IN.filter((place) => Array.isArray(value) && value.includes(place));
@@ -32,6 +36,7 @@ const textsOf = (value: unknown): string[] | undefined => {
 /** The core checks these values again. Here they only need the right type. */
 export const toMomentFilter = ({
   folder,
+  from,
   kind,
   like,
   minQuality,
@@ -43,10 +48,12 @@ export const toMomentFilter = ({
   sourceId,
   text,
   time,
+  to,
   withMoods,
   withNames,
 }: Record<string, unknown>): MomentFilter => ({
   folder: textOf(folder),
+  from: dayOf(from),
   kind: oneOf(kind, ["photo", "video"]),
   like: textOf(like),
   minQuality: typeof minQuality === "number" ? minQuality : undefined,
@@ -59,6 +66,7 @@ export const toMomentFilter = ({
   // An address that only has digits in it gives a number.
   text: typeof text === "number" ? String(text) : textOf(text),
   time: oneOf(time, LABELS.time),
+  to: dayOf(to),
   withMoods: withMoods === false ? false : undefined,
   withNames: withNames === false ? false : undefined,
 });

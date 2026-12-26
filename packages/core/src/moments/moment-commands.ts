@@ -23,12 +23,16 @@ const LONGEST_SEARCH = 500;
 const filterSchema = labelsSchema.extend({
   /** Inside the source, with `/`. Folders inside it count too. */
   folder: z.string().optional(),
+  /** The first day, in the time of this computer. Leaves out files without a date. */
+  from: z.iso.date().optional(),
   kind: mediaKindSchema.optional(),
   /** From 0 to 1. Moments that were not measured yet always count. */
   minQuality: z.number().min(0).max(1).optional(),
   /** All of them are in the moment. */
   people: z.array(personIdSchema).optional(),
   sourceId: sourceIdSchema.optional(),
+  /** The last day, which counts too. */
+  to: z.iso.date().optional(),
 });
 
 const pictureSchema = z
@@ -46,7 +50,8 @@ const listSchema = filterSchema.extend({
 export const MOMENT_COMMANDS = {
   "moments.count": defineCommand({
     agents: true,
-    description: "Count the moments that fit a filter, and how many of them were measured.",
+    description:
+      "Count the moments that fit a filter, and how many of them were measured. With from or to, also how many files a date leaves out because they have none.",
     effect: "read",
     input: filterSchema,
     run: ({ db }, filter) => countMoments(db, filter),

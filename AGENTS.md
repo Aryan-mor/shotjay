@@ -89,6 +89,8 @@ changes.
 - **Reels.** A reel item is a file and a range, never a moment id, so a new split does not change a reel.
   Exports only add files in the library's `exports/` folder. The timeline counts from the timecode of
   each video, which is read at export time.
+- **Dates.** `files.capturedAt` is what the camera wrote. Show and filter `correctedDate`
+  (`packages/db/src/cameras`), which adds the user's correction of the camera's clock.
 - **Faces.** The user's say about a face (`face_marks`) outlives a new run, so apply it wherever faces
   are saved or grouped. Delete all face data must also stop a search that is running.
 - **Speech.** `packages/speech/wasm` holds `tinyasr.wasm` as built by its project; the build copies it

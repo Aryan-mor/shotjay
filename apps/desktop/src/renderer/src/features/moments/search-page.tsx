@@ -86,6 +86,11 @@ export const SearchPage = ({ count, filter, model, names, sources }: SearchPageP
           <span aria-live="polite">{describeCount(size, wasSearched)}</span>
         </div>
       </div>
+      {count.undated > 0 ? (
+        <p className="mb-4 text-sm text-muted-foreground">
+          Left out because they have no date: {formatCount(count.undated, "file")}.
+        </p>
+      ) : null}
       <div className="mb-4 max-w-4xl empty:hidden">
         <ModelCard model={model} text={SEARCH_MODEL_TEXT} />
       </div>

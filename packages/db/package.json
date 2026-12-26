@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "exports": {
+    "./cameras/*": "./src/cameras/*.ts",
     "./copies/*": "./src/copies/*.ts",
     "./faces/*": "./src/faces/*.ts",
     "./database": "./src/database.ts",

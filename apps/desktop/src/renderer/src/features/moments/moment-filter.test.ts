@@ -25,6 +25,12 @@ describe("toMomentFilter", () => {
     expect(toMomentFilter({ people: [], withNames: true })).toEqual({});
   });
 
+  it("keeps whole days, not one that is still being typed", () => {
+    const days = { from: "2024-05-01", to: "2024-05-02" };
+    expect(toMomentFilter(days)).toEqual(days);
+    expect(toMomentFilter({ from: "0002-05-01", to: "" })).toEqual({});
+  });
+
   it("takes a number for a text, because that is how an address gives it", () => {
     expect(toMomentFilter({ text: 189 })).toEqual({ text: "189" });
   });

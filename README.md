@@ -32,6 +32,9 @@ computer and needs a key that the app copies for you. An agent cannot delete a r
 or name people, and it gets no names of people and no spoken words unless you allow that. What an agent
 with a cloud model reads leaves your computer: thumbnails, and the names of files and folders.
 
+When the clock of a camera was wrong, you say when one of its pictures was really taken, and the dates of
+all its files are corrected. Search can then keep to the days you choose.
+
 It cannot search by text that is visible in a picture yet. See the
 [design](docs/plans/2026-12-24-shotjay-design.md) for what it will do, and the
 [plan](docs/plans/2026-12-24-shotjay-plan.md) for the order.

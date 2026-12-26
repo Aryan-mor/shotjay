@@ -7,12 +7,22 @@ const hours = new Intl.NumberFormat(LANGUAGE, { maximumFractionDigits: 1 });
 const rates = new Intl.NumberFormat(LANGUAGE, { maximumFractionDigits: 2 });
 const dates = new Intl.DateTimeFormat(LANGUAGE, { dateStyle: "medium", timeStyle: "short" });
 
+const days = new Intl.DateTimeFormat(LANGUAGE, { dateStyle: "medium" });
+
 const SIZE_UNITS = ["kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
 const UNIT_STEP = 1000;
 
 export const formatNumber = (value: number): string => numbers.format(value);
 
 export const formatDate = (date: Date): string => dates.format(date);
+
+export const formatDay = (date: Date): string => days.format(date);
+
+/** The time of this computer in the form that a date and time field takes. */
+export const toDateTimeInput = (date: Date): string => {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * MINUTE * SECOND);
+  return local.toISOString().slice(0, "2024-05-01T12:00:00".length);
+};
 
 /** "1 video", "2 videos" */
 export const formatCount = (count: number, one: string): string =>

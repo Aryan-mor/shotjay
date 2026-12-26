@@ -1,4 +1,5 @@
 import { FolderPlus } from "lucide-react";
+import type { Camera } from "@/features/cameras/camera";
 import { StartCard } from "@/features/indexing/start-card";
 import { PageHeader } from "@/layout/page-header";
 import { useAction } from "@/lib/commands";
@@ -8,10 +9,11 @@ import { SourceCard } from "./source-card";
 import type { SourceSummary } from "./source-summary";
 
 interface LibraryPageProps {
+  cameras: readonly Camera[];
   sources: readonly SourceSummary[];
 }
 
-export const LibraryPage = ({ sources }: LibraryPageProps) => {
+export const LibraryPage = ({ cameras, sources }: LibraryPageProps) => {
   const run = useAction();
 
   const addFolder = async (): Promise<void> => {
@@ -42,7 +44,10 @@ export const LibraryPage = ({ sources }: LibraryPageProps) => {
           {sources.map((source) => (
             <div className="space-y-3" key={source.id}>
               <StartCard source={source} />
-              <SourceCard source={source} />
+              <SourceCard
+                cameras={cameras.filter(({ sourceId }) => sourceId === source.id)}
+                source={source}
+              />
             </div>
           ))}
         </div>

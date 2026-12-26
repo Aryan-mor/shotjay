@@ -96,7 +96,7 @@ describe("moments", () => {
     await library.settle();
     expect(await library.run("indexing.status", {})).toMatchObject({ failed: 0, waiting: 0 });
     expect(await namesOf()).toEqual(["C0001.MP4", "photo.jpg"]);
-    expect(await library.run("moments.count", {})).toEqual({ measured: 4, total: 4 });
+    expect(await library.run("moments.count", {})).toEqual({ measured: 4, total: 4, undated: 0 });
     expect(await library.run("moments.count", { kind: "video", sourceId: id })).toMatchObject({
       total: 3,
     });
@@ -190,6 +190,7 @@ describe("moments", () => {
     expect(await library.run("moments.count", { kind: "video" })).toEqual({
       measured: 1,
       total: 1,
+      undated: 0,
     });
     await expectOnlyUsedPictures();
   });
@@ -199,7 +200,7 @@ describe("moments", () => {
     await library.run("sources.start", { id });
     library.reopen();
     await library.settle();
-    expect(await library.run("moments.count", {})).toEqual({ measured: 4, total: 4 });
+    expect(await library.run("moments.count", {})).toEqual({ measured: 4, total: 4, undated: 0 });
     await expectOnlyUsedPictures();
   });
 });
