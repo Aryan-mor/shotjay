@@ -9,6 +9,7 @@ const splits = alias(jobs, "splits");
 const embeds = alias(jobs, "embeds");
 const measures = alias(jobs, "measures");
 const speeches = alias(jobs, "speeches");
+const faceRuns = alias(jobs, "face_runs");
 
 /** Every identified file with what tells how long the later steps take for it, or took. */
 export const listWork = (db: Connection) =>
@@ -17,6 +18,7 @@ export const listWork = (db: Connection) =>
       copyOf: files.copyOf,
       duration: files.duration,
       embed: { state: embeds.state, took: embeds.took },
+      faces: { state: faceRuns.state, took: faceRuns.took },
       frameRate: files.frameRate,
       hasSound: files.hasSound,
       height: files.height,
@@ -37,6 +39,7 @@ export const listWork = (db: Connection) =>
     .leftJoin(embeds, and(eq(embeds.fileId, files.id), eq(embeds.step, "embed")))
     .leftJoin(measures, and(eq(measures.fileId, files.id), eq(measures.step, "measure")))
     .leftJoin(speeches, and(eq(speeches.fileId, files.id), eq(speeches.step, "speech")))
+    .leftJoin(faceRuns, and(eq(faceRuns.fileId, files.id), eq(faceRuns.step, "faces")))
     .where(isNotNull(files.fingerprint))
     .all();
 

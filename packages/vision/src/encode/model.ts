@@ -26,38 +26,33 @@ const open = async (file: string, provider: Provider): Promise<InferenceSession>
   });
 };
 
-const vectorsOf = async (
-  session: InferenceSession,
-  inputs: Record<string, Tensor>,
-): Promise<Float32Array> => {
-  const { pooler_output: output } = await session.run(inputs);
-  if (output?.data instanceof Float32Array) {
-    return output.data;
-  }
-  throw new Error("It gave no vectors.");
-};
+type Outputs = InferenceSession.OnnxValueMapType;
 
-export type RunModel = (inputs: Record<string, Tensor>) => Promise<Float32Array>;
+export type RunSession = (inputs: Record<string, Tensor>) => Promise<Outputs>;
 
 /** Uses the first provider that works. When one fails later, the next one takes over. */
-export const createModel = (
+export const createSession = (
   file: string,
   providers: readonly [Provider, ...Provider[]],
-): RunModel => {
+  name?: string,
+  check?: (outputs: Outputs) => void,
+): RunSession => {
   let index = 0;
   let session: InferenceSession | undefined;
   let last: Promise<unknown> = Promise.resolve();
 
-  const run: RunModel = async (inputs) => {
+  const run: RunSession = async (inputs) => {
     const provider = providers[index] ?? providers[0];
     try {
       session ??= await open(file, provider);
-      return await vectorsOf(session, inputs);
+      const outputs = await session.run(inputs);
+      check?.(outputs);
+      return outputs;
     } catch (error) {
       session = undefined;
       index = (index + 1) % providers.length;
       if (index === 0) {
-        throw new ModelError(error);
+        throw new ModelError(error, name);
       }
       return run(inputs);
     }
@@ -69,4 +64,22 @@ export const createModel = (
     last = result.catch(() => undefined);
     return result;
   };
+};
+
+const vectorsOf = ({ pooler_output: output }: Outputs): Float32Array => {
+  if (output?.data instanceof Float32Array) {
+    return output.data;
+  }
+  throw new Error("It gave no vectors.");
+};
+
+export type RunModel = (inputs: Record<string, Tensor>) => Promise<Float32Array>;
+
+/** A session of the search model, which answers with one vector for each input. */
+export const createModel = (
+  file: string,
+  providers: readonly [Provider, ...Provider[]],
+): RunModel => {
+  const run = createSession(file, providers, undefined, vectorsOf);
+  return async (inputs) => vectorsOf(await run(inputs));
 };

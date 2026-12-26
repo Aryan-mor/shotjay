@@ -1,4 +1,5 @@
 import type { SourceSummary } from "@/features/library/source-summary";
+import { FACE_MODEL_TEXT } from "@/features/models/face-model-text";
 import { ModelCard, type ModelState } from "@/features/models/model-card";
 import { SEARCH_MODEL_TEXT } from "@/features/models/search-model-text";
 import { SPEECH_MODEL_TEXT } from "@/features/models/speech-model-text";
@@ -12,6 +13,7 @@ import { StatusCard } from "./status-card";
 
 interface IndexingPageProps {
   sources: readonly SourceSummary[];
+  faceModel: ModelState;
   failures: CommandOutput<"indexing.failures">;
   model: ModelState;
   speechModel: ModelState;
@@ -19,6 +21,7 @@ interface IndexingPageProps {
 }
 
 export const IndexingPage = ({
+  faceModel,
   failures,
   model,
   sources,
@@ -33,7 +36,9 @@ export const IndexingPage = ({
       ))}
       <ModelCard model={model} text={SEARCH_MODEL_TEXT} />
       <ModelCard model={speechModel} text={SPEECH_MODEL_TEXT} />
+      <ModelCard model={faceModel} text={FACE_MODEL_TEXT} />
       <StatusCard
+        hasFaceModel={faceModel.status === "ready"}
         hasModel={model.status === "ready"}
         hasSpeechModel={speechModel.status === "ready"}
         status={status}

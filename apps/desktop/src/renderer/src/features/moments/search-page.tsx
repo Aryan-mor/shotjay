@@ -22,6 +22,7 @@ interface SearchPageProps {
   count: CommandOutput<"moments.count">;
   filter: MomentFilter;
   model: ModelState;
+  names: CommandOutput<"people.names">;
   sources: readonly SourceSummary[];
 }
 
@@ -50,7 +51,7 @@ const describeCount = (found: number | undefined, wasSearched: boolean): string 
   return wasSearched ? `The best ${formatCount(found, "moment")}` : formatCount(found, "moment");
 };
 
-export const SearchPage = ({ count, filter, model, sources }: SearchPageProps) => {
+export const SearchPage = ({ count, filter, model, names, sources }: SearchPageProps) => {
   const hasModel = model.status === "ready";
   usePreparedSearch(hasModel);
   const { found, reload } = useFoundMoments(filter, count.total, hasModel);
@@ -68,9 +69,14 @@ export const SearchPage = ({ count, filter, model, sources }: SearchPageProps) =
         <PictureButton filter={filter} />
       </div>
       {byLooks ? null : <SearchInField filter={filter} />}
-      <SearchChips filter={filter} moods={found?.moods ?? []} />
+      <SearchChips
+        filter={filter}
+        moods={found?.moods ?? []}
+        named={found?.named ?? []}
+        names={names}
+      />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <FilterBar filter={filter} sources={sources} />
+        <FilterBar filter={filter} names={names} sources={sources} />
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
           {isOld ? (
             <Button onClick={reload} size="sm" variant="outline">
@@ -80,6 +86,11 @@ export const SearchPage = ({ count, filter, model, sources }: SearchPageProps) =
           <span aria-live="polite">{describeCount(size, wasSearched)}</span>
         </div>
       </div>
+      {count.undated > 0 ? (
+        <p className="mb-4 text-sm text-muted-foreground">
+          Left out because they have no date: {formatCount(count.undated, "file")}.
+        </p>
+      ) : null}
       <div className="mb-4 max-w-4xl empty:hidden">
         <ModelCard model={model} text={SEARCH_MODEL_TEXT} />
       </div>

@@ -6,7 +6,14 @@ export const jobStateSchema = z.enum(["done", "failed", "waiting"]);
 export type JobState = z.infer<typeof jobStateSchema>;
 
 /** Every step with its version. A higher version makes the step run again for every file. */
-export const STEP_VERSIONS = { embed: 1, identify: 1, measure: 1, speech: 1, split: 1 } as const;
+export const STEP_VERSIONS = {
+  embed: 1,
+  faces: 1,
+  identify: 1,
+  measure: 1,
+  speech: 1,
+  split: 1,
+} as const;
 
 export type JobStep = keyof typeof STEP_VERSIONS;
 
@@ -16,6 +23,7 @@ export const JOB_STEPS = [
   "split",
   "embed",
   "measure",
+  "faces",
   "speech",
 ] as const satisfies readonly JobStep[];
 export const jobStepSchema = z.enum(JOB_STEPS);

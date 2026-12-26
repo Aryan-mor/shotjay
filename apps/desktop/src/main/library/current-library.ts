@@ -42,6 +42,8 @@ export const keepLibrary = (folder: string) => {
   const models = openModels();
   let library = open(folder, models);
   return {
+    /** Loads the open page again, because saved data changed without it. */
+    announce: tellWindows,
     /** Opens another library. When that fails, the one before stays open. Returns the problem. */
     change: (next: string): string => {
       const sources = listSources(library.db).map((source) => source.path);

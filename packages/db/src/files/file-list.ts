@@ -1,4 +1,5 @@
 import { and, count, eq } from "drizzle-orm";
+import { correctedDate } from "../cameras/corrected-date";
 import type { Connection } from "../database";
 import { ofIdentifying } from "../jobs/of-identifying";
 import { jobs } from "../jobs/table";
@@ -20,7 +21,7 @@ export const listFolderFiles = (db: Connection, { folder, limit, offset, sourceI
   const page = db
     .select({
       camera: files.camera,
-      capturedAt: files.capturedAt,
+      capturedAt: correctedDate,
       chosenProfile: files.chosenProfile,
       copyOf: files.copyOf,
       detectedProfile: files.detectedProfile,

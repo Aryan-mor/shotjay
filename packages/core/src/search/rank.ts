@@ -6,7 +6,7 @@ import type { Said, SpeechHit } from "./speech-match";
 import type { Match } from "./vector-index";
 
 /** Why a moment was found. */
-export type Reason = "mood" | "picture" | "speech" | NamePart;
+export type Reason = "mood" | "person" | "picture" | "speech" | NamePart;
 
 export interface Found {
   id: MomentId;

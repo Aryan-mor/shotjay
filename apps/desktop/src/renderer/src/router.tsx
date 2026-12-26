@@ -10,13 +10,15 @@ import { IndexingPage } from "@/features/indexing/indexing-page";
 import { LibraryPage } from "@/features/library/library-page";
 import { toMomentFilter } from "@/features/moments/moment-filter";
 import { SearchPage } from "@/features/moments/search-page";
-import { PlannedPage } from "@/features/planned/planned-page";
+import { PeoplePage } from "@/features/people/people-page";
+import { toReelSearch } from "@/features/reels/reel-search";
+import { ReelsPage } from "@/features/reels/reels-page";
 import { SettingsPage } from "@/features/settings/settings-page";
 import { AppLayout } from "@/layout/app-layout";
 import { NotFoundPage } from "@/layout/not-found-page";
 import { ProblemPage } from "@/layout/problem-page";
 import { loadCommand } from "@/lib/commands";
-import { PEOPLE, REELS, SEARCH, type Section } from "@/sections";
+import { PEOPLE, REELS, SEARCH } from "@/sections";
 
 /** Changed data announces itself, so going to another page does not have to count everything again. */
 const UNTIL_CHANGED = Infinity;
@@ -32,10 +34,16 @@ const rootRoute = createRootRoute({
 
 const libraryRoute = createRoute({
   component: function LibraryRoute() {
-    return <LibraryPage sources={libraryRoute.useLoaderData()} />;
+    return <LibraryPage {...libraryRoute.useLoaderData()} />;
   },
   getParentRoute: () => rootRoute,
-  loader: () => loadCommand("sources.list", {}),
+  loader: async () => {
+    const [cameras, sources] = await Promise.all([
+      loadCommand("cameras.list", {}),
+      loadCommand("sources.list", {}),
+    ]);
+    return { cameras, sources };
+  },
   path: "/",
 });
 
@@ -57,13 +65,14 @@ const indexingRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: async () => {
-    const [failures, model, speechModel, sources] = await Promise.all([
+    const [failures, faceModel, model, speechModel, sources] = await Promise.all([
       loadCommand("indexing.failures", {}),
+      loadCommand("model.state", { model: "faces" }),
       loadCommand("model.state", { model: "search" }),
       loadCommand("model.state", { model: "speech" }),
       loadCommand("sources.list", {}),
     ]);
-    return { failures, model, sources, speechModel };
+    return { faceModel, failures, model, sources, speechModel };
   },
   path: "/indexing",
 });
@@ -74,12 +83,13 @@ const settingsRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: async () => {
-    const [languages, libraryFolder, speechModel] = await Promise.all([
+    const [agents, languages, libraryFolder, speechModel] = await Promise.all([
+      window.shotjay.agents.read(),
       loadCommand("library.languages", {}),
       window.shotjay.library.readFolder(),
       loadCommand("model.state", { model: "speech" }),
     ]);
-    return { languages, libraryFolder, speechModel };
+    return { agents, languages, libraryFolder, speechModel };
   },
   path: "/settings",
 });
@@ -93,31 +103,63 @@ const searchRoute = createRoute({
   validateSearch: toMomentFilter,
   // The order matters: each of these takes its type from the one before.
   // The text is left out, because typing changes nothing here.
-  loaderDeps: ({ search: { folder, kind, minQuality, place, sourceId, time } }) => ({
+  loaderDeps: ({
+    search: { folder, from, kind, minQuality, people, place, sourceId, time, to },
+  }) => ({
     folder,
+    from,
     kind,
     minQuality,
+    people,
     place,
     sourceId,
     time,
+    to,
   }),
   loader: async ({ deps }) => {
-    const [count, model, sources] = await Promise.all([
+    const [count, model, names, sources] = await Promise.all([
       loadCommand("moments.count", deps),
       loadCommand("model.state", { model: "search" }),
+      loadCommand("people.names", {}),
       loadCommand("sources.list", {}),
     ]);
-    return { count, model, sources };
+    return { count, model, names, sources };
   },
   staleTime: UNTIL_CHANGED,
 });
 
-const createPlannedRoute = (section: Section) =>
-  createRoute({
-    component: () => <PlannedPage section={section} />,
-    getParentRoute: () => rootRoute,
-    path: section.path,
-  });
+const peopleRoute = createRoute({
+  component: function PeopleRoute() {
+    return <PeoplePage {...peopleRoute.useLoaderData()} />;
+  },
+  getParentRoute: () => rootRoute,
+  loader: async () => {
+    const [list, model] = await Promise.all([
+      loadCommand("people.list", {}),
+      loadCommand("model.state", { model: "faces" }),
+    ]);
+    return { list, model };
+  },
+  path: PEOPLE.path,
+});
+
+const reelsRoute = createRoute({
+  component: function ReelsRoute() {
+    return <ReelsPage {...reelsRoute.useLoaderData()} />;
+  },
+  getParentRoute: () => rootRoute,
+  path: REELS.path,
+  validateSearch: toReelSearch,
+  // The order matters: each of these takes its type from the one before.
+  loaderDeps: ({ search }) => search,
+  loader: async ({ deps: { id } }) => {
+    const reels = await loadCommand("reels.list", {});
+    // The address can still name a reel that was deleted.
+    const isThere = reels.some((reel) => reel.id === id);
+    const reel = id && isThere ? await loadCommand("reels.read", { id }) : undefined;
+    return { reel, reels };
+  },
+});
 
 /** Hash history, because the packaged app loads from a file and has no server paths. */
 export const router = createRouter({
@@ -127,9 +169,10 @@ export const router = createRouter({
     libraryRoute,
     folderRoute,
     indexingRoute,
+    peopleRoute,
     searchRoute,
     settingsRoute,
-    ...[PEOPLE, REELS].map(createPlannedRoute),
+    reelsRoute,
   ]),
 });
 

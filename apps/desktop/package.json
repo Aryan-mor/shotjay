@@ -17,6 +17,7 @@
   "devDependencies": {
     "@packages/core": "workspace:*",
     "@packages/db": "workspace:*",
+    "@packages/mcp": "workspace:*",
     "@packages/media": "workspace:*",
     "@packages/speech": "workspace:*",
     "@packages/ui": "workspace:*",

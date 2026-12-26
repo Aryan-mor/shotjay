@@ -19,6 +19,7 @@ const STEPS = [
   { name: "Find the moments and make thumbnails", step: "split" },
   { name: "Learn what each picture shows", step: "embed" },
   { name: "Measure the quality and find the best seconds", step: "measure" },
+  { name: "Find and group faces", step: "faces" },
   { name: "Listen to what is said", step: "speech" },
 ] as const;
 
@@ -33,18 +34,27 @@ const describeCounts = ({ done, failed, unreachable, waiting }: StepCounts): str
     .join(" · ");
 
 interface StatusCardProps {
+  hasFaceModel: boolean;
   hasModel: boolean;
   hasSpeechModel: boolean;
   status: IndexingStatus;
 }
 
-const describeRest = ({ hasModel, hasSpeechModel, status }: StatusCardProps): string => {
+const describeRest = ({
+  hasFaceModel,
+  hasModel,
+  hasSpeechModel,
+  status,
+}: StatusCardProps): string => {
   const { steps, timeLeft, waiting } = status;
   if (waiting > 0) {
     return `About ${formatDuration(timeLeft)} left. You can go on working, or close the app and continue later.`;
   }
   if (!hasModel && steps.embed.waiting > 0) {
     return "The rest starts when the search model is here.";
+  }
+  if (!hasFaceModel && steps.faces.waiting > 0) {
+    return "Faces are searched when the face models are here.";
   }
   return !hasSpeechModel && steps.speech.waiting > 0
     ? "Listening starts when the speech model is here."
@@ -62,14 +72,15 @@ const StepList = ({ steps }: Pick<IndexingStatus, "steps">) => (
   </dl>
 );
 
-export const StatusCard = ({ hasModel, hasSpeechModel, status }: StatusCardProps) => {
+export const StatusCard = (props: StatusCardProps) => {
+  const { status } = props;
   const run = useAction();
   const isStopped = status.isPaused || status.problem !== "";
   return (
     <Card>
       <CardHeader>
         <CardTitle>{describeStatus(status)}</CardTitle>
-        <CardDescription>{describeRest({ hasModel, hasSpeechModel, status })}</CardDescription>
+        <CardDescription>{describeRest(props)}</CardDescription>
         <CardAction>
           <Button
             onClick={() => {

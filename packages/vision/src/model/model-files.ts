@@ -59,3 +59,30 @@ export const SEARCH_MODEL: Model = {
   folder: MODEL_FOLDER,
   name: "search model",
 };
+
+/** YuNet (MIT) and SFace (Apache 2.0) from OpenCV Zoo, at one fixed version. */
+const ZOO_REVISION = "48b10fa505aeb51fbd127fc60a5c660040e823b7";
+
+const zooFile = (place: string, size: number, sha256: string): ModelFile => ({
+  name: place.split("/").at(-1) ?? place,
+  sha256,
+  size,
+  url: `https://media.githubusercontent.com/media/opencv/opencv_zoo/${ZOO_REVISION}/models/${place}`,
+});
+
+export const FACE_DETECTOR = zooFile(
+  "face_detection_yunet/face_detection_yunet_2026may.onnx",
+  229_738,
+  "ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0",
+);
+export const FACE_RECOGNIZER = zooFile(
+  "face_recognition_sface/face_recognition_sface_2021dec.onnx",
+  38_696_353,
+  "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+);
+
+export const FACE_MODEL: Model = {
+  files: [FACE_DETECTOR, FACE_RECOGNIZER],
+  folder: `faces-${ZOO_REVISION.slice(0, 7)}`,
+  name: "face model",
+};

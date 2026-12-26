@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Images } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import type { MomentDetails, Reason } from "@/features/moments/use-moments";
+import { AddToReel } from "@/features/reels/add-to-reel";
 import { SEARCH } from "@/sections";
 import { Button } from "@packages/ui/components/button";
 import {
@@ -79,14 +80,18 @@ export const MomentPlayer = ({
               Plays the moment. The left and right arrow keys go to the one before and after.
             </DialogDescription>
           </DialogHeader>
-          <MomentView key={moment.id} moment={moment} startAt={saidAt} />
+          {/* The start is in the key, because two items of a reel can share one moment. */}
+          <MomentView key={`${moment.id}-${saidAt}`} moment={moment} startAt={saidAt} />
           <MomentFacts moment={moment} reasons={reasons} />
           <div className="flex justify-between" dir="ltr">
             <Button disabled={!onPrevious} onClick={onPrevious} size="sm" variant="outline">
               <ChevronLeft />
               Previous
             </Button>
-            {moment.isSearchable ? <SimilarButton id={moment.id} /> : null}
+            <div className="flex gap-2">
+              <AddToReel momentId={moment.id} />
+              {moment.isSearchable ? <SimilarButton id={moment.id} /> : null}
+            </div>
             <Button disabled={!onNext} onClick={onNext} size="sm" variant="outline">
               Next
               <ChevronRight />

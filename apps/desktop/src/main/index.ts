@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog } from "electron";
 import { toProblem } from "@packages/core/problem";
+import { openAgentAccess } from "./agents/open-agent-access";
 import { adoptOldData } from "./library/old-data";
 import { startLibrary } from "./library/start-library";
 import { allowMediaScheme } from "./media/media-protocol";
@@ -24,10 +25,17 @@ const start = async (): Promise<void> => {
   await app.whenReady();
   registerThemeHandler();
   adoptOldData(app.getPath("userData"));
-  if (!startLibrary()) {
+  const library = startLibrary();
+  if (!library) {
     app.quit();
     return;
   }
+  const agents = await openAgentAccess(library);
+  app.on("will-quit", () => {
+    // First, so that no agent asks a library that is closed.
+    void agents.close();
+    library.close();
+  });
   await openMainWindow();
   app.on("activate", openIfNone);
 };

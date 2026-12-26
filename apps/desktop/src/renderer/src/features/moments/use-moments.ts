@@ -1,16 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
-import { loadCommand } from "@/lib/commands";
+import { loadCommand, showProblem } from "@/lib/commands";
 import type { CommandOutput } from "@packages/core/commands";
 import { MOMENTS_PER_READ } from "@packages/core/moments/moment-limits";
 import type { MomentFilter } from "./moment-filter";
 
 export type MomentDetails = CommandOutput<"moments.read">[number];
 export type MomentId = MomentDetails["id"];
-
-const showProblem = (error: unknown): void => {
-  toast.error(error instanceof Error ? error.message : String(error));
-};
 
 export type Reason = CommandOutput<"moments.similar">[number]["reasons"][number];
 
@@ -20,6 +15,8 @@ interface Answer {
   ids: readonly MomentId[];
   /** Words that were taken for a mood. */
   moods: readonly string[];
+  /** Names that were taken for people. */
+  named: readonly string[];
   /** The sentences that were found, for the moments that were found by speech. */
   said: ReadonlyMap<MomentId, Said>;
   /** Why each moment was found. Empty when nothing was searched. */
@@ -36,15 +33,17 @@ let answers = 0;
 const toAnswer = (
   found: CommandOutput<"moments.similar">,
   moods: readonly string[] = [],
+  named: readonly string[] = [],
 ): Answer => ({
   ids: found.map(({ id }) => id),
   moods,
+  named,
   reasons: new Map(found.map(({ id, reasons }) => [id, reasons])),
   said: new Map(found.flatMap(({ id, said }) => (said ? [[id, said] as const] : []))),
 });
 
 const find = async (wanted: MomentFilter): Promise<Answer> => {
-  const { like, order, picture, searchIn, text, withMoods, ...filter } = wanted;
+  const { like, order, picture, searchIn, text, withMoods, withNames, ...filter } = wanted;
   if (like) {
     return toAnswer(await loadCommand("moments.similar", { ...filter, id: like }));
   }
@@ -52,11 +51,18 @@ const find = async (wanted: MomentFilter): Promise<Answer> => {
     return toAnswer(await loadCommand("moments.like-picture", { ...filter, file: picture }));
   }
   if (text) {
-    const answer = await loadCommand("moments.search", { ...filter, searchIn, text, withMoods });
-    return toAnswer(answer.found, answer.moods);
+    const answer = await loadCommand("moments.search", {
+      ...filter,
+      searchIn,
+      text,
+      withMoods,
+      withNames,
+    });
+    const named = answer.people.map(({ name }) => name);
+    return toAnswer(answer.found, answer.moods, named);
   }
   const ids = await loadCommand("moments.find", { ...filter, order });
-  return { ids, moods: [], reasons: new Map(), said: new Map() };
+  return { ids, moods: [], named: [], reasons: new Map(), said: new Map() };
 };
 
 /**

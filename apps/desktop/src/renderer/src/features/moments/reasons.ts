@@ -5,6 +5,7 @@ const REASONS: Record<Reason, string> = {
   folder: "Folder name",
   mood: "Mood",
   name: "File name",
+  person: "Person",
   picture: "Shown",
   speech: "Said",
 };

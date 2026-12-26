@@ -4,7 +4,16 @@ import type { Library } from "./library/library";
 /** What every command can use. */
 export type CoreContext = Pick<
   Library,
-  "db" | "folder" | "models" | "queue" | "search" | "speaker" | "speechWasm" | "worker"
+  | "db"
+  | "faceGroups"
+  | "faceHistory"
+  | "folder"
+  | "models"
+  | "queue"
+  | "search"
+  | "speaker"
+  | "speechWasm"
+  | "worker"
 >;
 
 /** What a command does to saved data. An agent's app uses it to decide when to ask the user. */

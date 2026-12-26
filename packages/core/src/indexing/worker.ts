@@ -45,6 +45,9 @@ const toError = ({ blocks, problem }: Extract<Reply, { ok: false }>): Error => {
 
 const MAX_EXITS_IN_ROW = 10;
 
+/** A process without work is ended after this long, because it keeps its models in memory. */
+export const IDLE_LIMIT = 5 * 60_000;
+
 interface Waiting {
   reject: (error: Error) => void;
   resolve: (reply: Reply) => void;
@@ -52,21 +55,34 @@ interface Waiting {
 
 export type Worker = ReturnType<typeof createWorker>;
 
-/** Starts the process when it is needed, and again after it ended unexpectedly. */
+/** Starts the process when it is needed, and again after it ended. */
 export const createWorker = (start: StartWorker) => {
   const waiting = new Map<number, Waiting>();
   let link: undefined | WorkerLink;
   let lastId = 0;
   let exitsInRow = 0;
+  let idle: ReturnType<typeof setTimeout> | undefined;
+
+  /** Forgotten before it is stopped, so that this end counts neither as a crash nor as a lost task. */
+  const endIdle = (): void => {
+    const ended = link;
+    link = undefined;
+    ended?.stop();
+  };
 
   const onMessage = (message: unknown): void => {
     const reply = replySchema.parse(message);
     exitsInRow = 0;
     waiting.get(reply.id)?.resolve(reply);
     waiting.delete(reply.id);
+    if (waiting.size === 0) {
+      clearTimeout(idle);
+      idle = setTimeout(endIdle, IDLE_LIMIT);
+    }
   };
 
   const onExit = (): void => {
+    clearTimeout(idle);
     link = undefined;
     exitsInRow += 1;
     const stopped = [...waiting.values()];
@@ -76,11 +92,25 @@ export const createWorker = (start: StartWorker) => {
     }
   };
 
+  const startLink = (): WorkerLink => {
+    const started: WorkerLink = start({
+      // A process that was ended for being idle may only be gone after the next one started.
+      onExit: () => {
+        if (link === started) {
+          onExit();
+        }
+      },
+      onMessage,
+    });
+    return started;
+  };
+
   const send = (name: string, input: unknown): Promise<Reply> =>
     new Promise((resolve, reject) => {
+      clearTimeout(idle);
       lastId += 1;
       waiting.set(lastId, { reject, resolve });
-      link ??= start({ onExit, onMessage });
+      link ??= startLink();
       link.send({ id: lastId, input, name });
     });
 
@@ -103,6 +133,7 @@ export const createWorker = (start: StartWorker) => {
       exitsInRow = 0;
     },
     stop: (): void => {
+      clearTimeout(idle);
       link?.stop();
     },
   };

@@ -1,5 +1,6 @@
 import { and, eq, exists, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import type { Connection } from "../database";
+import { faces } from "../faces/table";
 import type { FileId } from "../files/file-schema";
 import { files } from "../files/table";
 import { STEP_VERSIONS, type JobState, type JobStep } from "../jobs/job-schema";
@@ -45,6 +46,9 @@ export const clearCopies = (db: Connection): void => {
     .run();
   db.delete(moments)
     .where(sql`${moments.fileId} in ${copies}`)
+    .run();
+  db.delete(faces)
+    .where(sql`${faces.fileId} in ${copies}`)
     .run();
 };
 

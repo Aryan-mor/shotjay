@@ -7,8 +7,9 @@ import { readIsPaused, saveIsPaused } from "@packages/db/library/query";
 import { findSource, updateSource } from "@packages/db/sources/query";
 import type { SourceId } from "@packages/db/sources/source-id";
 import { saveCopies } from "../copies/save-copies";
+import type { FaceGroups } from "../faces/face-groups";
 import { STEP_MODELS, type Models } from "../models/models";
-import { cleanFilePictures, cleanPictures } from "../moments/clean-pictures";
+import { cleanFileFaces, cleanFilePictures, cleanPictures } from "../moments/clean-pictures";
 import { toProblem } from "../problem";
 import type { Search } from "../search/search";
 import type { Hearing } from "../speech/ask-speaker";
@@ -32,6 +33,7 @@ const MAX_CRASHES = 3;
 
 interface QueueParts extends Hearing {
   db: Database;
+  faceGroups: FaceGroups;
   /** The folder of the library. */
   folder: string;
   models: Models;
@@ -46,6 +48,7 @@ export type Queue = ReturnType<typeof createQueue>;
 /** Looks through folders and works off the jobs in the database, a few at a time. */
 export const createQueue = ({
   db,
+  faceGroups,
   folder,
   models,
   onChange,
@@ -57,15 +60,22 @@ export const createQueue = ({
   const foldersToScan = new Set<SourceId>();
   const scanning = new Set<SourceId>();
   const running = new Map<FileId, NextJob>();
+  /** Each ends when its pictures are saved or removed. */
+  const faceSearches = new Set<Promise<void>>();
   let isPaused = readIsPaused(db);
   let isClosed = false;
   /** Files were added, changed or removed, so there can be other copies now. */
   let hasNewFiles = true;
+  /** Faces can be new since the groups were finished, also from an earlier run of the app. */
+  let hasNewFaces = true;
+  let isFinishingFaces = false;
   /** Why nothing can run, for example because ffmpeg is missing. */
   let problem = "";
 
   const steps = createSteps({
     db,
+    faceGroups,
+    faceModel: models.faces.folder,
     folder,
     isClosed: () => isClosed,
     model: models.search.folder,
@@ -79,7 +89,8 @@ export const createQueue = ({
   const pictures = {
     db,
     folder,
-    isBusy: (id: FileId): boolean => isClosed || running.get(id)?.step === "split",
+    isBusy: (id: FileId): boolean =>
+      isClosed || ["faces", "split"].includes(running.get(id)?.step ?? ""),
   };
 
   const crashed = ({ crashes, fileId, step }: NextJob): void => {
@@ -187,7 +198,7 @@ export const createQueue = ({
   /** Speech is recognized one file at a time. */
   const startableSteps = (): readonly JobStep[] => {
     const isHearing = [...running.values()].some(({ step }) => step === "speech");
-    return possibleSteps(models).filter((step) => step !== "speech" || !isHearing);
+    return possibleSteps(db, models).filter((step) => step !== "speech" || !isHearing);
   };
 
   const startJob = (): boolean => {
@@ -201,17 +212,26 @@ export const createQueue = ({
       return false;
     }
     running.set(job.fileId, job);
-    void work(job)
+    const done = work(job)
       .catch(stopWithProblem)
       .finally(() => {
+        let cleanup: Promise<void> | undefined;
         running.delete(job.fileId);
+        hasNewFaces ||= job.step === "faces";
         if (job.step === "identify") {
           hasNewFiles = true;
         } else if (job.step === "split") {
           void cleanFilePictures(pictures, job.fileId).catch(ignoreLeftovers);
+        } else if (job.step === "faces") {
+          cleanup = cleanFileFaces(pictures, job.fileId).catch(ignoreLeftovers);
         }
         startMore();
+        return cleanup;
       });
+    if (job.step === "faces") {
+      faceSearches.add(done);
+      void done.finally(() => faceSearches.delete(done));
+    }
     return true;
   };
 
@@ -232,6 +252,29 @@ export const createQueue = ({
     void cleanPictures(pictures).catch(ignoreLeftovers);
   };
 
+  /** Only when no more faces are being searched, so that the groups are looked over once. */
+  const finishFaces = (): void => {
+    const isSearching =
+      [...running.values()].some(({ step }) => step === "faces") ||
+      (possibleSteps(db, models).includes("faces") && nextJob(db, [], ["faces"]) !== undefined);
+    if (!hasNewFaces || isFinishingFaces || isSearching) {
+      return;
+    }
+    hasNewFaces = false;
+    isFinishingFaces = true;
+    void faceGroups
+      .finish(() => isClosed)
+      .then(() => {
+        if (!isClosed) {
+          onChange();
+        }
+      })
+      .catch(stopWithProblem)
+      .finally(() => {
+        isFinishingFaces = false;
+      });
+  };
+
   const startNext = (): boolean => {
     if (isClosed || problem || running.size + scanning.size >= MAX_TASKS) {
       return false;
@@ -245,6 +288,7 @@ export const createQueue = ({
     }
     try {
       updateCopies();
+      finishFaces();
     } catch (error) {
       stopWithProblem(error);
     }
@@ -272,6 +316,10 @@ export const createQueue = ({
       isClosed = true;
       speaker.stop();
       worker.stop();
+    },
+    /** Waits for the face searches that are running now. */
+    faceSearchesDone: async (): Promise<void> => {
+      await Promise.all(faceSearches);
     },
     /** Also tries again after a problem that stopped everything. */
     continue: (): void => {

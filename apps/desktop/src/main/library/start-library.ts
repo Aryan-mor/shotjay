@@ -1,7 +1,7 @@
-import { app, dialog } from "electron";
+import { dialog } from "electron";
 import { hasLibrary } from "@packages/core/library/library-folder";
 import { serveMedia } from "../media/media-protocol";
-import { keepLibrary } from "./current-library";
+import { keepLibrary, type CurrentLibrary } from "./current-library";
 import { registerLibraryHandlers } from "./library-handlers";
 import { defaultFolder, readSavedFolder } from "./saved-folder";
 
@@ -33,15 +33,14 @@ const folderToOpen = (): string | undefined => {
   return saved;
 };
 
-/** Opens the library until the app quits. False when the user wants to quit instead. */
-export const startLibrary = (): boolean => {
+/** Opens the library. Undefined when the user wants to quit instead. */
+export const startLibrary = (): CurrentLibrary | undefined => {
   const folder = folderToOpen();
   if (!folder) {
-    return false;
+    return undefined;
   }
   const library = keepLibrary(folder);
   registerLibraryHandlers(library);
   serveMedia(() => library.get().folder);
-  app.on("will-quit", library.close);
-  return true;
+  return library;
 };

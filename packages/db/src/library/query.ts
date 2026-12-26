@@ -1,4 +1,4 @@
-import type { Database } from "../database";
+import type { Connection, Database } from "../database";
 import { DEFAULT_LANGUAGES, type Language } from "../speech/languages";
 import { library } from "./table";
 
@@ -21,5 +21,15 @@ export const saveLanguages = (db: Database, languages: Language[]): void => {
   db.insert(library)
     .values({ id: ONLY_ROW, isPaused: false, languages })
     .onConflictDoUpdate({ set: { languages }, target: library.id })
+    .run();
+};
+
+export const readAreFacesOff = (db: Connection): boolean =>
+  db.select().from(library).get()?.areFacesOff ?? false;
+
+export const saveAreFacesOff = (db: Connection, areFacesOff: boolean): void => {
+  db.insert(library)
+    .values({ areFacesOff, id: ONLY_ROW, isPaused: false })
+    .onConflictDoUpdate({ set: { areFacesOff }, target: library.id })
     .run();
 };

@@ -1,0 +1,1 @@
+ALTER TABLE `face_marks` ADD `vector` blob;

@@ -15,10 +15,13 @@ afterEach(async () => {
 });
 
 describe("commands", () => {
-  it("lets agents only read", () => {
+  it("lets agents read, and change only reels", () => {
     const forAgents = COMMAND_LIST.filter(({ agents }) => agents);
     expect(forAgents.length).toBeGreaterThan(0);
-    expect(forAgents.every(({ effect }) => effect === "read")).toBe(true);
+    const changes = forAgents.filter(({ effect }) => effect !== "read");
+    expect(
+      changes.every(({ effect, name }) => effect === "write" && name.startsWith("reels.")),
+    ).toBe(true);
   });
 
   it("explains a wrong name and a wrong input", async () => {

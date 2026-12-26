@@ -5,6 +5,7 @@ import type { Connection } from "../database";
 import { effectiveProfile, ofFileFolder } from "../files/effective-profile";
 import type { FileId, Milliseconds } from "../files/file-schema";
 import { files } from "../files/table";
+import { readAreFacesOff } from "../library/query";
 import { folderColors, sources } from "../sources/table";
 import { CONTENT_STEPS, JOB_STEPS, STEP_VERSIONS, stepFits, type JobStep } from "./job-schema";
 import { jobs } from "./table";
@@ -44,6 +45,11 @@ export const deleteJobs = (db: Connection, fileId: FileId, steps: readonly JobSt
     .run();
 };
 
+/** Takes back one step for all files. */
+export const deleteStep = (db: Connection, step: JobStep): void => {
+  db.delete(jobs).where(eq(jobs.step, step)).run();
+};
+
 export const failJob = (db: Connection, fileId: FileId, step: JobStep, error: string): void => {
   db.update(jobs).set({ error, state: "failed" }).where(isJob(fileId, step)).run();
 };
@@ -66,7 +72,8 @@ export const restartOldSteps = (db: Connection): void => {
 /** Files that were split by an older version of the app get the jobs of the steps that are new. */
 export const addMissingJobs = (db: Connection): void => {
   const others = alias(jobs, "others");
-  for (const step of CONTENT_STEPS) {
+  const areFacesOff = readAreFacesOff(db);
+  for (const step of CONTENT_STEPS.filter((one) => one !== "faces" || !areFacesOff)) {
     const without = db
       .select({ fileId: jobs.fileId, hasSound: files.hasSound, kind: files.kind })
       .from(jobs)
@@ -163,6 +170,7 @@ export const countJobs = (db: Connection) => {
   };
   return {
     embed: countStep("embed"),
+    faces: countStep("faces"),
     identify: countStep("identify"),
     measure: countStep("measure"),
     speech: countStep("speech"),

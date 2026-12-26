@@ -14,6 +14,11 @@ export const loadCommand = async <Name extends CommandName>(
   return result.value;
 };
 
+/** For a command whose answer a button needs: `loadCommand(...).catch(showProblem)`. */
+export const showProblem = (error: unknown): void => {
+  toast.error(error instanceof Error ? error.message : String(error));
+};
+
 export type RunAction = <Name extends CommandName>(
   name: Name,
   input: CommandInput<Name>,

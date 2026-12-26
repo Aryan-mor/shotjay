@@ -1,4 +1,7 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import path from "node:path";
+import { FACE_VECTOR_LENGTH, faceIdSchema, faceVectorSchema } from "@packages/db/faces/face-schema";
+import { millisecondsSchema } from "@packages/db/files/file-schema";
 import { VECTOR_LENGTH } from "@packages/db/moments/vector-schema";
 import type { Language } from "@packages/db/speech/speech-schema";
 import { readSquare, readSquares } from "@packages/media/picture/read-squares";
@@ -8,6 +11,7 @@ import {
   EMBED_PHOTO,
   EMBED_PICTURES,
   EMBED_TEXTS,
+  FIND_FACES,
   TRANSCRIBE,
   type Reply,
   type Request,
@@ -75,8 +79,35 @@ const sentencesOf = ({ input }: Request) => {
   return [{ language, words: wordsFrom(texts, span?.start ?? 0.1) }];
 };
 
+/** The people whom the test model knows, by the start of the name of a file. */
+const PEOPLE = ["ann", "bob"];
+
+/** One sharp face in every picture. Who it is follows from the name of the file. */
+const facesOf = ({ input }: Request) => {
+  const { file, times } = FIND_FACES.input.parse(input);
+  const who = PEOPLE.findIndex((name) => path.basename(file).startsWith(name));
+  const vector = new Float32Array(FACE_VECTOR_LENGTH);
+  vector[who + 1] = 1;
+  return (times ?? [millisecondsSchema.parse(0)]).map((at) => ({
+    at,
+    height: 0.2,
+    id: faceIdSchema.parse(randomUUID()),
+    score: 0.95,
+    sharpness: 50,
+    side: 100,
+    turn: 0,
+    vector: faceVectorSchema.parse(new Uint8Array(vector.buffer)),
+    width: 0.2,
+    x: 0.4,
+    y: 0.4,
+  }));
+};
+
 /** Answers in the place of the real model, which is too large for a test. Undefined for other tasks. */
 export const runTestModel = (request: Request, isBroken: boolean): Promise<Reply> | undefined => {
+  if (request.name === FIND_FACES.name) {
+    return Promise.resolve({ id: request.id, ok: true, value: facesOf(request) });
+  }
   if (request.name === TRANSCRIBE.name) {
     return Promise.resolve({ id: request.id, ok: true, value: sentencesOf(request) });
   }

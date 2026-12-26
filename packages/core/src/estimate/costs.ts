@@ -19,12 +19,19 @@ interface VideoCost {
  */
 const VIDEO_COSTS: Record<ContentStep, VideoCost> = {
   embed: { base: 250, megapixel: 0, second: 8 },
+  faces: { base: 1000, megapixel: 0, second: 250 },
   measure: { base: 950, megapixel: 1.15, second: 72 },
   speech: { base: 2800, megapixel: 0, second: 63 },
   split: { base: 1000, megapixel: 1.1, second: 15 },
 };
 export const IDENTIFY_COST = 35;
-const PHOTO_COSTS: Record<ContentStep, number> = { embed: 140, measure: 0, speech: 0, split: 575 };
+const PHOTO_COSTS: Record<ContentStep, number> = {
+  embed: 140,
+  faces: 700,
+  measure: 0,
+  speech: 0,
+  split: 575,
+};
 
 /** The mean size of the thumbnails. */
 const VIDEO_BYTES_PER_SECOND = 9000;

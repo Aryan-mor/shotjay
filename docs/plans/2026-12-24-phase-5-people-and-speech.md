@@ -2,7 +2,7 @@
 
 Date: 2026-12-24. Details of phase 5 of the [build plan](2026-12-24-shotjay-plan.md), which follows the approved [design](2026-12-24-shotjay-design.md). Written so that someone who did not see the earlier work can start.
 
-**Status: 5a built, waiting for the owner to try it.** Phases 0 to 4 are done. Update this line and the results below while you work.
+**Status: 5a built, waiting for the owner to try it. 5b built, being tried on a copy of the test library.** 5c built, tried with made-up clips and the queries on a copy of the library. Phases 0 to 4 are done. Update this line and the results below while you work.
 
 ## Goal
 
@@ -233,3 +233,43 @@ The whole pipeline on the same 20 clips: 65.9% of the reference words (66.7% in 
 **Packaged app.** With the speech model, sentences are written down, a phrase finds its moment and playback begins there. Without the model and with a damaged one, the other steps run and the speech jobs wait. Confirming, correcting and removing a sentence work, and a sentence that gives no words in the other language stays as it is, with a message. Light, dark and right to left were looked at.
 
 **Not tested.** The download of the speech model through the app, with stopping and going on. Listening to the results: what was written down is compared with another recognizer only. The check with the sentence from the ceremony and ten more sentences chosen by listening, which the owner does.
+
+### 5b, measured first (2026-12-24)
+
+550 pictures of the test footage (250 photos, 300 video frames), at up to 1,920 pixels with corrected colors, chosen at random.
+
+- **Same as OpenCV.** With the same five points, the vectors of all 2,786 faces have a cosine of 1.0000 with those of OpenCV 5.0 in Python. On the whole picture, the detector gives the same faces too. Faces found on the smaller copy (4% of all) have their own points, so they differ.
+- **Face sizes.** The median face is 47 pixels wide. Saved are faces from 32 pixels.
+- **Making groups.** Only faces from 40 pixels, with a score of at least 0.85, a sharpness of at least 5 and a nose no further than 0.4 from the middle of the eyes make groups. Without this, hands, flowers and backs of heads made groups of their own, and profiles of different people ran together. Other faces only join a group of three or more.
+- **Threshold:** 0.42, as the average likeness of a face to a group.
+
+### 5b, built
+
+The `faces` step, the tables, the grouping (with a last pass that tries the left faces again and joins close groups), the People page (name, join, split, "Not this person", hide, undo; several unnamed groups can be chosen to join or hide them at once), search by name in the search box and as a filter, the names in the player, and "Delete all face data" in Settings. The thresholds above were tuned on pictures of the same library that judges them.
+
+- Frames are the places of the thumbnails, at up to 1,920 pixels, read from the original or a copy of at least 1,280 pixels.
+- Groups that may be the same person (the average faces have a cosine of 0.55 or more) are asked about on the People page: "Same person" or "Different". Checked by looking at pairs: from 0.7 nearly all are right, from 0.5 to 0.6 they are mixed. So nothing is joined on this measure without the user.
+- The last pass joins named groups first, never a hidden one, and ignores up to 2% of shared pictures.
+- Undo takes back the last change only.
+- Closing the app while a long video is searched loses the work on that video, like the other steps.
+
+### 5b, how the whole library is judged
+
+Written before the run. For each of the 10 largest groups, 50 random faces are looked at, and those of another person are counted. The goal is at most 5 for each group. The check by name of the plan, with moments where a person is known to be, is the owner's.
+
+**Result, 2026-12-25** (132,937 faces, 3,194 groups, after the last pass): all 10 largest groups are inside the goal. The worst had about 4 of 50 that were another person or no face, the others 0 to 2. Judged by eye by the agent; the owner's check by name is still open. The names the user typed all survived the last pass.
+
+**Speed on that library.** The People list took 3.3 s and the suggestions 8 s. An index that holds what the list counts, reading only the marked files again, and comparing the pictures of two groups only when they look alike brought the real functions to about 0.2 s and 1.2 s (measured outside the app).
+
+### 5c, built (2026-12-26)
+
+The table `camera_clocks`, the camera list with "Correct the clock" on the Library page, the hint, the From and To filter in search with the number of files without a date, and "Taken (corrected)" in the player. The corrected date is made in one place, `packages/db/src/cameras/corrected-date.ts`; `files.capturedAt` keeps what the camera wrote. Agents see corrected dates and can filter by date, but cannot set a clock.
+
+- Days are days in the time zone of the computer.
+- Files that name no camera are one group of their own, "Unknown camera".
+- The camera list counts main files only. A small camera copy without a camera name keeps its own date in the list of a folder.
+- With only two cameras that are far apart, the hint appears on both.
+
+**On a copy of the library** (the queries, without the app): the upgrade applies, one camera is about three and a half years behind and is the only one the hint fits, and after a correction the day of the event holds moments of every camera that was there. Counting by date took 16 ms, listing the cameras 5 ms.
+
+**Not tested.** Correcting that camera in the app from a picture, so the time of day is not checked. The packaged app.

@@ -123,7 +123,7 @@ export const SOURCE_COMMANDS = {
     run: ({ db, models, queue }) => {
       const folders = summarizeFolders(db);
       const { scanning } = queue.status();
-      const { forSource } = estimateWork(listWork(db), { steps: possibleSteps(models) });
+      const { forSource } = estimateWork(listWork(db), { steps: possibleSteps(db, models) });
       return listSources(db).map((source) => ({
         ...source,
         /** What looking through the folder takes, until the user starts it. */
@@ -136,7 +136,7 @@ export const SOURCE_COMMANDS = {
   "sources.remove": defineCommand({
     agents: false,
     description:
-      "Take a folder out of the library, with everything Shotjay knows about it. The files stay.",
+      "Take a folder out of the library, with everything Shotjay knows about it, including its items in reels. The files stay.",
     effect: "delete",
     input: z.object({ id: sourceIdSchema }),
     run: ({ db, queue }, { id }) => {

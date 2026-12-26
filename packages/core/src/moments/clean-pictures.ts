@@ -2,9 +2,15 @@ import { rmdirSync } from "node:fs";
 import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import type { Database } from "@packages/db/database";
+import { listFaceIds } from "@packages/db/faces/query";
 import { fileIdSchema, type FileId } from "@packages/db/files/file-schema";
 import { listPictureSets } from "@packages/db/moments/query";
-import { filePictureFolder, pictureFolder } from "../library/library-paths";
+import {
+  faceFolder,
+  fileFaceFolder,
+  filePictureFolder,
+  pictureFolder,
+} from "../library/library-paths";
 
 const listNames = async (folder: string): Promise<string[]> => {
   try {
@@ -50,12 +56,37 @@ export const cleanFilePictures = async (
   }
 };
 
-/** Removes the pictures that no moment uses any more. */
-export const cleanPictures = async (parts: CleanParts): Promise<void> => {
-  for (const name of await listNames(pictureFolder(parts.folder))) {
+/** Removes the pictures of faces of one file that no face uses, for example after a stopped run. */
+export const cleanFileFaces = async (
+  { db, folder, isBusy }: CleanParts,
+  id: FileId,
+): Promise<void> => {
+  const place = fileFaceFolder(folder, id);
+  const names = await listNames(place);
+  if (isBusy(id)) {
+    return;
+  }
+  const used = new Set<string>(listFaceIds(db, id).map((face) => `${face}.jpg`));
+  for (const name of names.filter((picture) => !used.has(picture))) {
+    await rm(path.join(place, name), { force: true, maxRetries: 3 });
+  }
+  if (!isBusy(id)) {
+    removeIfEmpty(place);
+  }
+};
+
+/** Runs for every folder of a file inside `root`. */
+const forEachFile = async (root: string, clean: (id: FileId) => Promise<void>): Promise<void> => {
+  for (const name of await listNames(root)) {
     const id = fileIdSchema.safeParse(name);
     if (id.success) {
-      await cleanFilePictures(parts, id.data);
+      await clean(id.data);
     }
   }
+};
+
+/** Removes the pictures that no moment and no face uses any more. */
+export const cleanPictures = async (parts: CleanParts): Promise<void> => {
+  await forEachFile(pictureFolder(parts.folder), (id) => cleanFilePictures(parts, id));
+  await forEachFile(faceFolder(parts.folder), (id) => cleanFileFaces(parts, id));
 };

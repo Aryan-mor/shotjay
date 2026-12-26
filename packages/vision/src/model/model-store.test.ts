@@ -1,10 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
+import { statSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ModelFile } from "./model-files";
 import { createModelStore, type ModelStore } from "./model-store";
 
@@ -30,9 +31,20 @@ beforeEach(async () => {
     const start = Number(/^bytes=(\d+)-$/.exec(range ?? "")?.[1] ?? 0);
     response.writeHead(range ? 206 : 200, { "Content-Length": sent.length - start });
     if (breaksFirst && ranges.length === 1) {
-      response.write(sent.subarray(0, CUT), () => {
-        setTimeout(() => response.destroy(), 50);
-      });
+      response.write(sent.subarray(0, CUT));
+      // Cut only when it is all on disk: a reset may drop what the reader has not taken yet.
+      const part = path.join(folder, "test", "model.onnx.part");
+      void vi
+        .waitFor(
+          () => {
+            // A user who stops closes the connection, and then the part may never get this long.
+            if (!request.socket.destroyed) {
+              expect(statSync(part).size).toBe(CUT);
+            }
+          },
+          { timeout: 4000 },
+        )
+        .then(() => response.destroy());
       return;
     }
     response.end(sent.subarray(start));

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { MomentDetails } from "@/features/moments/use-moments";
 import { thumbnailUrl } from "../../../../shared/media-url";
 import { BestRange } from "./best-range";
+import { PeopleList } from "./people-list";
 import { SpeechList } from "./speech-list";
 import { usePreview } from "./use-preview";
 
@@ -74,6 +75,7 @@ export const MomentView = ({ moment, startAt }: MomentViewProps) => {
       ) : (
         <img alt={moment.name} className={BOX} src={url ?? picture} />
       )}
+      <PeopleList momentId={moment.id} />
       {problem ? (
         <p className="text-sm text-destructive" role="alert">
           {problem}
