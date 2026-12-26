@@ -1,4 +1,4 @@
-import { pathToFileURL } from "node:url";
+import path from "node:path";
 
 /** One stretch of a reel, as an export needs it. Times are in milliseconds. */
 export interface ExportItem {
@@ -117,7 +117,8 @@ const clipOf = (item: ExportItem) => {
         available_range: available,
         metadata: {},
         name: item.name,
-        target_url: pathToFileURL(item.path).href,
+        // Not a file:// address: Kdenlive reads that as the name of a file next to the timeline.
+        target_url: item.path.split(path.sep).join("/"),
       },
     },
     metadata: {},

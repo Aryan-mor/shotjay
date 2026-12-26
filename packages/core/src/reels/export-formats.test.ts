@@ -1,3 +1,4 @@
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { timecodeFrames, toCsv, toOtio, type ExportItem } from "./export-formats";
 import { safeFileName } from "./write-export";
@@ -43,6 +44,11 @@ describe("toCsv", () => {
 
 /* eslint-disable @typescript-eslint/naming-convention -- these are the names OpenTimelineIO uses */
 describe("toOtio", () => {
+  it("names a file by its plain path, which Kdenlive can open", () => {
+    const items = [{ ...video, path: path.join("/footage", "a b.mp4") }];
+    expect(toOtio({ items, name: "r", note: "" })).toContain('"target_url": "/footage/a b.mp4"');
+  });
+
   it("counts from the timecode and keeps the sound in place under a photo", () => {
     const timeline = JSON.parse(toOtio({ items: [video, photo], name: "r", note: "" })) as {
       tracks: { children: { children: Record<string, never>[] }[] };

@@ -142,20 +142,31 @@ Speech (part 5a) is built and waits for the owner to try it, and the camera cloc
 - Reels with order and range, and export as JSON, CSV and OpenTimelineIO.
 - `packages/mcp` from StoryPilot, on port 47661 so that both apps can run together. Only commands marked for agents are offered.
 
-**Status: reels and agent access built, not yet tried with a real agent.** Built before part 5c, while the owner's checks of 5a and 5b were still open.
+**Status: reels and agent access built, and tried with a real agent and Kdenlive.** Built before part 5c, while the owner's checks of 5a and 5b were still open.
 
 - A reel item is a file and a range. A moment is added with its whole length; the best seconds can be taken with one press.
 - Export writes a new file into `exports/` and never replaces one. Reading a reel and its exports hold no names of people.
 - Cameras write a timecode into their files, and editors count from it. The timeline export therefore reads it from each video, so the drive must be connected for it.
 - Removing a folder from the library also removes its items from reels.
 
-**Not built:** paths relative to a folder. **Not tested:** opening the timeline in a video editor; drop-frame timecode of a real camera. The player on the Reels page plays the moment under an item, so seconds chosen outside of that moment are not played. A small camera copy that was put in a reel before its large file was added keeps its item, but loses its picture and playback.
+**Not built:** paths relative to a folder. **Not tested:** other editors than Kdenlive; drop-frame timecode of a real camera. The player on the Reels page plays the moment under an item, so seconds chosen outside of that moment are not played. A small camera copy that was put in a reel before its large file was added keeps its item, but loses its picture and playback.
 
-**Agent access.** A client in a test, and one against the unpacked build, built a 20-item reel, exported it, and could not delete it. No AI agent was connected yet, and the Claude Code setup command was not run.
+**Agent access.** A client in a test, and one against the unpacked build, built a 20-item reel, exported it, and could not delete it. The Claude Code setup command was not run.
 
 - One function in the core, `runForAgent`, holds the rules, so they do not depend on which tools are listed.
 - Names and spoken words are hidden until the user turns a switch on. Hidden means an agent cannot search for them either. Names in file and folder names, reel names and reel notes are not hidden.
 - An agent gets 200 moment ids at a time (500 at most), the details of 40 moments and thumbnails of 12, so that an answer stays under the 50,000 characters after which Claude Code puts it aside. A reel of more than about 140 items is over that.
+
+**With a real agent, 2026-12-26.** Claude Code, with no other tools than Shotjay's, built a 20-shot reel of 72 seconds from a copy of the test library in three minutes, without a failed call. The shots were good and in a sensible order. In Kdenlive 26.12 the exported timeline showed all 20 clips. It did only after a fix: files were named by `file://` addresses, which Kdenlive cannot read.
+
+What it changes, all still open:
+
+- A search answers 200 bare ids, without a score and without a way to ask for fewer.
+- The details and pictures of moments do not come in the order they were asked for, and adding to a reel returns only the id of the new item.
+- With one camera's clock wrong, the agent could not order shots by time. It cannot set a clock.
+- Nothing marks finished films or another shoot in the same library, so the agent had to spot them by eye.
+- Kdenlive makes the project as fast as the fastest clip, here 100 frames a second.
+- Of the cut points in Kdenlive only the first was compared with the footage, and it was right. By its code, Kdenlive counts the frames of a camera timecode at the speed of the project, so a slower clip can start up to 0.6 s late. Not measured.
 
 **Not built:** labels suggested by an agent, because no labels of a person exist yet.
 
@@ -166,6 +177,7 @@ Speech (part 5a) is built and waits for the owner to try it, and the camera cloc
 - `packages/labeler`: the services of the design through the AI SDK, starting from `packages/voice` of StoryPilot. Keys in encrypted storage, a test with one picture, cost estimate, limit, answers checked against a schema.
 - A comparison on about 100 moments, with at least one model on the computer and two services, decides which models the app suggests.
 - The mood search is tested again with these labels, because the local model was only fair at joy.
+- Asked for by the owner on 2026-12-26: keys for every major provider through its own protocol, and the AI command line tools installed on the computer. How each tool takes a picture, and how to run it without access to files, is checked first.
 
 **Done when:** a model on the computer and one online service both label the test moments, labels of the user are untouched, the cost stays within 20 % of the estimate, and nothing is sent while the switch is off.
 
