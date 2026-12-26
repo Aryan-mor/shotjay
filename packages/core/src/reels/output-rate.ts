@@ -19,13 +19,17 @@ const lowered = (frameRate: string): null | string => {
 export const outputRate = (
   items: readonly { end: number; frameRate: null | string; start: number }[],
 ): string => {
-  const lengths = new Map<string, number>();
+  // Keyed by the number, because "100/4" and "25/1" are the same rate.
+  const rates = new Map<string, { length: number; rate: string }>();
   for (const { end, frameRate, start } of items) {
-    const rate = frameRate && lowered(frameRate);
-    if (rate) {
-      lengths.set(rate, (lengths.get(rate) ?? 0) + end - start);
+    const found = frameRate ? lowered(frameRate) : null;
+    if (found) {
+      const { frames, per } = rateParts(found);
+      const key = (frames / per).toFixed(3);
+      const { length = 0, rate = found } = rates.get(key) ?? {};
+      rates.set(key, { length: length + end - start, rate });
     }
   }
-  const [longest] = [...lengths].toSorted(([, one], [, other]) => other - one);
-  return longest?.[0] ?? DEFAULT_RATE;
+  const [longest] = [...rates.values()].toSorted((one, other) => other.length - one.length);
+  return longest?.rate ?? DEFAULT_RATE;
 };

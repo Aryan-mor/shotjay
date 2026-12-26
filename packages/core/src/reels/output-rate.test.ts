@@ -9,4 +9,9 @@ describe("outputRate", () => {
     expect(outputRate([shot("60000/1001", 3000), shot("25/1", 2000)])).toBe("60000/2002");
     expect(outputRate([shot(null, 3000), shot("0/0", 3000)])).toBe("25/1");
   });
+
+  it("counts the same rate together, however it was divided", () => {
+    const slow = ["25/1", "50/1", "100/1"].map((rate) => shot(rate, 2000));
+    expect(outputRate([...slow, shot("30000/1001", 3000)])).toBe("25/1");
+  });
 });

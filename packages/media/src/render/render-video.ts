@@ -43,7 +43,8 @@ export const renderShot = async (shot: ShotInput): Promise<void> => {
   const args = [
     ...[...(isVideo ? ["-ss", toSeconds(start)] : []), "-i", toolInput(file)],
     ...(isVideo && hasSound ? [] : silence),
-    ...["-map", "0:V:0", "-map", isVideo && hasSound ? "0:a:0" : "1:a"],
+    // A photo is left to ffmpeg, as in its preview: the first stream of a HEIC is only a tile of it.
+    ...(isVideo ? ["-map", "0:V:0", "-map", hasSound ? "0:a:0" : "1:a"] : []),
     ...["-vf", await pictureFilter(shot), "-c:v", "libx264", "-preset", "fast", "-crf", "20"],
     ...["-af", "apad", "-c:a", "pcm_s16le", "-ar", String(SOUND_RATE), "-ac", "2"],
     ...["-frames:v", String(frames), "-t", ((frames * per) / perSecond).toFixed(6), target],
