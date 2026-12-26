@@ -35,7 +35,7 @@ export const MomentGrid = ({ found: { ids, reasons, said } }: { found: FoundMome
   const visible = rows.getVirtualItems();
   const first = (visible[0]?.index ?? 0) * columns;
   const last = ((visible.at(-1)?.index ?? 0) + 1) * columns - 1;
-  const details = useMomentDetails(
+  const { details, refresh } = useMomentDetails(
     ids,
     Math.min(first, open ?? first),
     Math.max(last, open ?? last),
@@ -63,6 +63,7 @@ export const MomentGrid = ({ found: { ids, reasons, said } }: { found: FoundMome
             <MomentTile
               key={id}
               moment={details.get(id)}
+              onChange={refresh}
               onOpen={() => {
                 show(index * columns + column);
               }}
@@ -74,6 +75,7 @@ export const MomentGrid = ({ found: { ids, reasons, said } }: { found: FoundMome
       ))}
       <MomentPlayer
         moment={openId && details.get(openId)}
+        onChange={refresh}
         onClose={() => {
           setOpen(undefined);
         }}

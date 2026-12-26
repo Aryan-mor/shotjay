@@ -242,12 +242,13 @@ export const listPeopleIn = (
     .orderBy(people.name)
     .all();
 
+/** How many moments a search for each person finds, so without the hidden ones. */
 export const countMomentsOf = (db: Connection): Map<PersonId, number> => {
   // The last moment that starts before the face. A join over all of a long video takes too long.
-  const moment = sql<string>`(select ${moments.id} from ${moments} where ${moments.fileId} = ${faces.fileId} and ${moments.start} <= ${faces.at} order by ${moments.start} desc limit 1)`;
+  const moment = sql<string>`(select case when ${moments.isHidden} then null else ${moments.id} end from ${moments} where ${moments.fileId} = ${faces.fileId} and ${moments.start} <= ${faces.at} order by ${moments.start} desc limit 1)`;
   return new Map(
     db
-      .select({ found: sql<number>`count(distinct ${moment})`, personId: faces.personId })
+      .select({ found: sql`count(distinct ${moment})`.mapWith(Number), personId: faces.personId })
       .from(faces)
       .groupBy(faces.personId)
       .all()

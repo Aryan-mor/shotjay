@@ -220,7 +220,7 @@ export const createSteps = ({
         saveVector(tx, picture, picture.vector);
       }
       for (const [id, own] of Map.groupBy(pictures, ({ momentId }) => momentId)) {
-        replaceLabels(tx, id, findLabels(own.map(({ vector }) => unpack(vector))));
+        replaceLabels(tx, id, "local", findLabels(own.map(({ vector }) => unpack(vector))));
       }
       finishJob(tx, main.id, "embed");
     });

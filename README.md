@@ -28,11 +28,15 @@ Other editors have not been tried.
 Shotjay can also make an MP4 of a reel itself: the shots one after another in 1920×1080, with their own
 sound and corrected colors, without music or transitions.
 
-Your own agent, such as Claude Code, can search the library and build reels through
+Your own agent, such as Claude Code, can search the library, build reels and suggest labels through
 [MCP](https://modelcontextprotocol.io). This is off until you turn it on in Settings, works only on this
 computer and needs a key that the app copies for you. An agent cannot delete a reel, change your folders
 or name people, and it gets no names of people and no spoken words unless you allow that. What an agent
 with a cloud model reads leaves your computer: thumbnails, and the names of files and folders.
+
+You can mark moments as favorites, hide a moment or a whole file, and correct what Shotjay says about a
+moment: its mood, shot size, place and time of day. What you say stays, also when a file is looked
+through again.
 
 When the clock of a camera was wrong, you say when one of its pictures was really taken, and the dates of
 all its files are corrected. Search can then keep to the days you choose.

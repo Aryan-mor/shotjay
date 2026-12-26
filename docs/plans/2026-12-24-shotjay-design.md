@@ -101,7 +101,7 @@ Indexing has two passes. The first makes the whole library searchable early, the
 
 Moments can change when a file is split again, so nothing made by the user depends on a moment's id.
 
-- Corrected labels, favorites, hidden marks and confirmed faces are saved with the **file and a time range**. After a new split they go to the moment that overlaps them most.
+- Corrected labels, favorites, hidden marks and confirmed faces are saved with the **file and a time range**. After a new split they go to every moment that they cover by more than half, or else to the one that they overlap most.
 - A reel item is a file and a range. It never changes by itself.
 
 ### Speech
@@ -284,22 +284,22 @@ A package is created only when its first code lands.
 
 ### Data
 
-| Table           | Content                                                                              |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `sources`       | Added folders                                                                        |
-| `folder_colors` | The color profile the user chose for a folder                                        |
-| `files`         | Path in the source, fingerprint, camera, technical details, color profile, copy      |
-| `moments`       | File, start, end, best range, scores. Made by the index, can be replaced             |
-| `frames`        | Thumbnail of a moment, and from phase 4 on its vector                                |
-| `speech`        | File, start, end, language, words with their times                                   |
-| `labels`        | Moment, group and value. Source and confidence come with the second source of labels |
-| `user_marks`    | File, range, and what the user or an agent said: label, text, favorite or hidden     |
-| `people`        | Name, cover face                                                                     |
-| `faces`         | File, time, position, vector, person, whether the user confirmed it                  |
-| `reels`         | Name and note                                                                        |
-| `reel_items`    | Reel, order, file and range                                                          |
-| `jobs`          | File, step, step version, state, error, how long it took                             |
-| `library`       | What counts for the whole library, such as whether the queue is paused               |
+| Table           | Content                                                                         |
+| --------------- | ------------------------------------------------------------------------------- |
+| `sources`       | Added folders                                                                   |
+| `folder_colors` | The color profile the user chose for a folder                                   |
+| `files`         | Path in the source, fingerprint, camera, technical details, color profile, copy |
+| `moments`       | File, start, end, best range, scores. Made by the index, can be replaced        |
+| `frames`        | Thumbnail of a moment, and from phase 4 on its vector                           |
+| `speech`        | File, start, end, language, words with their times                              |
+| `labels`        | Moment, group, source and value. Confidence comes with the AI labels            |
+| `user_marks`    | File, range, and what the user or an agent said: label, favorite or hidden      |
+| `people`        | Name, cover face                                                                |
+| `faces`         | File, time, position, vector, person, whether the user confirmed it             |
+| `reels`         | Name and note                                                                   |
+| `reel_items`    | Reel, order, file and range                                                     |
+| `jobs`          | File, step, step version, state, error, how long it took                        |
+| `library`       | What counts for the whole library, such as whether the queue is paused          |
 
 - One library is one folder with `library.sqlite`, `thumbs/`, `cache/` and `exports/`. By default it is in the app's own data folder, and the user can choose another place.
 - It is **not** written into the footage folder by default, because such folders are often read-only, on a slow drive or handed to others.

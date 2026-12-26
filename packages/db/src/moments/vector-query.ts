@@ -2,7 +2,7 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import type { Connection } from "../database";
 import type { FileId, Milliseconds } from "../files/file-schema";
 import type { Labels } from "./label-schema";
-import { LABEL_GROUPS } from "./labels";
+import { LABEL_GROUPS, type LabelSource } from "./labels";
 import type { MomentId } from "./moment-schema";
 import { frames, labels, moments } from "./table";
 import type { PackedVector } from "./vector-schema";
@@ -39,13 +39,20 @@ export const listVectors = (db: Connection, fileId?: FileId) =>
     .where(and(isNotNull(frames.vector), fileId && eq(moments.fileId, fileId)))
     .all();
 
-/** Puts new labels in the place of those from before. */
-export const replaceLabels = (db: Connection, momentId: MomentId, found: Labels): void => {
-  db.delete(labels).where(eq(labels.momentId, momentId)).run();
+/** Puts new labels of one source in the place of those from before. */
+export const replaceLabels = (
+  db: Connection,
+  momentId: MomentId,
+  source: LabelSource,
+  found: Labels,
+): void => {
+  db.delete(labels)
+    .where(and(eq(labels.momentId, momentId), eq(labels.source, source)))
+    .run();
   for (const group of LABEL_GROUPS) {
     const value = found[group];
     if (value) {
-      db.insert(labels).values({ group, momentId, value }).run();
+      db.insert(labels).values({ group, momentId, source, value }).run();
     }
   }
 };

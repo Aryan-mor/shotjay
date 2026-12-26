@@ -104,31 +104,44 @@ export const usePreparedSearch = (hasModel: boolean): void => {
   }, [hasModel]);
 };
 
+interface MomentDetailsList {
+  details: ReadonlyMap<MomentId, MomentDetails>;
+  /** Reads the known moments of a file again, after the user said something about it. */
+  refresh: (fileId: MomentDetails["fileId"]) => void;
+}
+
 /** The details of the moments that are on the screen, and of those that were there before. */
 export const useMomentDetails = (
   ids: readonly MomentId[],
   first: number,
   last: number,
-): ReadonlyMap<MomentId, MomentDetails> => {
+): MomentDetailsList => {
   const [details, setDetails] = useState<ReadonlyMap<MomentId, MomentDetails>>(new Map());
   const asked = useRef(new Set<MomentId>());
 
-  useEffect(() => {
-    const missing = ids.slice(first, last + 1).filter((id) => !asked.current.has(id));
-    for (let start = 0; start < missing.length; start += MOMENTS_PER_READ) {
-      const part = missing.slice(start, start + MOMENTS_PER_READ);
-      for (const id of part) {
-        asked.current.add(id);
-      }
+  const read = useCallback((wanted: readonly MomentId[]): void => {
+    for (let start = 0; start < wanted.length; start += MOMENTS_PER_READ) {
+      const part = wanted.slice(start, start + MOMENTS_PER_READ);
       loadCommand("moments.read", { ids: part })
-        .then((read) => {
+        .then((found) => {
           setDetails(
-            (known) => new Map([...known, ...read.map((item) => [item.id, item] as const)]),
+            (known) => new Map([...known, ...found.map((item) => [item.id, item] as const)]),
           );
         })
         .catch(showProblem);
     }
-  }, [first, ids, last]);
+  }, []);
 
-  return details;
+  useEffect(() => {
+    const missing = ids.slice(first, last + 1).filter((id) => !asked.current.has(id));
+    for (const id of missing) {
+      asked.current.add(id);
+    }
+    read(missing);
+  }, [first, ids, last, read]);
+
+  const refresh = (fileId: MomentDetails["fileId"]): void => {
+    read([...details.values()].filter((item) => item.fileId === fileId).map(({ id }) => id));
+  };
+  return { details, refresh };
 };

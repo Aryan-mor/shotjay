@@ -30,6 +30,11 @@ next-env.d.ts
 npm-debug.log*
 pnpm-debug.log*
 
+# Code graph, rebuilt with `graphify update .`
+graphify-out/
+.claude/skills/graphify/
+*.graphify-bak
+
 # Misc
 .DS_Store
 Thumbs.db
