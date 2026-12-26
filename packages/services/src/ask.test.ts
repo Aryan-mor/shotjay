@@ -111,6 +111,16 @@ test("asks Anthropic in its own way", async () => {
   expect(sent[0]?.body).toContain('"fallbacks":"default"');
 });
 
+test.each(["claude-opus-5-6-20261221", "claude-opus-5-6-2026-12-21", "claude-opus-5-6-latest"])(
+  "knows the price of %s, which the price list has without its date",
+  async (model) => {
+    fakeServices(() => chatAnswer("Hello"));
+    const router = service({ kind: "openrouter" });
+    const { cost } = await askModel(ask({ model: `anthropic/${model}`, service: router }));
+    expect(cost).toBeCloseTo(100 * 0.000_004 + 10 * 0.000_02);
+  },
+);
+
 test("gives the question to a command on its standard input", async () => {
   const command = `node -e "process.stdin.on('data', (d) => process.stdout.write(String(d).toUpperCase()))"`;
   const own = service({ command, key: "", kind: "command" });

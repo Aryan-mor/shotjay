@@ -40,6 +40,10 @@ const readList = async (): Promise<PriceList> => {
 /** `claude-opus-5-6` and `claude-opus-5.6` are the same model. */
 const simpleName = (model: string): string => model.toLowerCase().replaceAll(".", "-");
 
+/** Services also list a model with the day it came out, which has the same price. */
+const withoutDate = (name: string): string =>
+  name.replace(/-(?:\d{8}|\d{4}-\d{2}-\d{2}|latest)$/, "");
+
 let kept: undefined | { at: number; list: Promise<PriceList> };
 
 const currentList = (): Promise<PriceList> => {
@@ -75,9 +79,12 @@ export const priceOf = async (service: Service, model: string): Promise<Price | 
       cause,
     });
   });
-  const price = list.get(nameInList(service, model));
+  const name = nameInList(service, model);
+  const price = list.get(name) ?? list.get(withoutDate(name));
   if (!price) {
-    throw new Error(`The price of ${model} is not known, so your limit cannot be kept.`);
+    throw new Error(
+      `The price of ${model} is not known, so your limit cannot be kept. Take another model.`,
+    );
   }
   return price;
 };
