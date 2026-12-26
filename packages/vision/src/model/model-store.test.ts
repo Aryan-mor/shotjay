@@ -5,7 +5,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ModelFile } from "./model-files";
 import { createModelStore, type ModelStore } from "./model-store";
 
@@ -31,9 +31,17 @@ beforeEach(async () => {
     const start = Number(/^bytes=(\d+)-$/.exec(range ?? "")?.[1] ?? 0);
     response.writeHead(range ? 206 : 200, { "Content-Length": sent.length - start });
     if (breaksFirst && ranges.length === 1) {
-      response.write(sent.subarray(0, CUT), () => {
-        setTimeout(() => response.destroy(), 50);
-      });
+      response.write(sent.subarray(0, CUT));
+      // Cut only when it is all on disk: a reset may drop what the reader has not taken yet.
+      const part = path.join(folder, "test", "model.onnx.part");
+      void vi
+        .waitFor(
+          () => {
+            expect(statSync(part).size).toBe(CUT);
+          },
+          { timeout: 4000 },
+        )
+        .then(() => response.destroy());
       return;
     }
     response.end(sent.subarray(start));
@@ -105,11 +113,9 @@ describe("model store", () => {
     expect(store.state().problem).not.toBe("");
     const later = createStore();
     expect(later.state().percent).toBeGreaterThan(0);
-    // A cut connection can lose what was not written yet, on Windows for example.
-    const { size } = statSync(place(later, "model.onnx.part"));
     await download(later);
     expect(later.state().status).toBe("ready");
-    expect(ranges).toEqual([undefined, `bytes=${size}-`]);
+    expect(ranges).toEqual([undefined, `bytes=${CUT}-`]);
     expect(await readFile(place(later))).toEqual(CONTENT);
   });
 
