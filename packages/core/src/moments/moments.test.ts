@@ -11,13 +11,10 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { SourceId } from "@packages/db/sources/source-id";
 import { makeClip, makeFilm, makePhoto, makeSmallVersion } from "@packages/media/test-media";
 import { createTestLibrary, type TestLibrary } from "../test-library";
-
-/** Each test runs ffmpeg many times. */
-vi.setConfig({ testTimeout: 30_000 });
 
 let library: TestLibrary;
 let madeFootage: string;
@@ -32,7 +29,7 @@ beforeAll(async () => {
   );
   await makePhoto(path.join(madeFootage, "photo.jpg"));
   await copyFile(path.join(madeFootage, "photo.jpg"), path.join(madeFootage, "same.jpg"));
-}, 30_000);
+});
 
 afterAll(async () => {
   await rm(madeFootage, { recursive: true });

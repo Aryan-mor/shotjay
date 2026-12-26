@@ -67,7 +67,7 @@ beforeAll(async () => {
   await makeClip(path.join(madeFootage, "drone/b.mp4"), 20);
   await makePhoto(path.join(madeFootage, "c.jpg"), 30);
   await writeFile(path.join(madeFootage, "notes.txt"), "not footage");
-}, 30_000);
+});
 
 afterAll(async () => {
   await rm(madeFootage, { recursive: true });

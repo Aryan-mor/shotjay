@@ -1,12 +1,9 @@
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeClip, makePhoto } from "@packages/media/test-media";
 import { COMMAND_LIST } from "../commands";
 import { createTestLibrary, type TestLibrary } from "../test-library";
 import { agentCommands, runForAgent } from "./agent-access";
-
-/** Each test runs ffmpeg many times. */
-vi.setConfig({ testTimeout: 30_000 });
 
 const HIDDEN = { hidesPrivate: true };
 const SHOWN = { hidesPrivate: false };
