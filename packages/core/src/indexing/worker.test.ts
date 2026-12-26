@@ -85,3 +85,28 @@ describe("a process without work", () => {
     expect(started).toHaveLength(12);
   });
 });
+
+describe("a renewed worker", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("lets the old process end its work, and asks a new one after it", async () => {
+    const { started, worker } = fakeProcesses();
+    const first = worker.ask(ECHO, "a");
+    worker.renew();
+    expect(started[0]?.isStopped).toBe(false);
+    started[0]?.answer();
+    await expect(first).resolves.toBe("done");
+    vi.advanceTimersByTime(0);
+    expect(started[0]?.isStopped).toBe(true);
+
+    const second = worker.ask(ECHO, "b");
+    started[1]?.answer();
+    await expect(second).resolves.toBe("done");
+  });
+});

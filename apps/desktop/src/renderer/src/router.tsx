@@ -4,6 +4,8 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
+import { toFilmSearch } from "@/features/films/film-search";
+import { FilmsPage } from "@/features/films/films-page";
 import { FolderPage } from "@/features/folder/folder-page";
 import { toFolderSearch } from "@/features/folder/folder-search";
 import { IndexingPage } from "@/features/indexing/indexing-page";
@@ -18,7 +20,7 @@ import { AppLayout } from "@/layout/app-layout";
 import { NotFoundPage } from "@/layout/not-found-page";
 import { ProblemPage } from "@/layout/problem-page";
 import { loadCommand } from "@/lib/commands";
-import { PEOPLE, REELS, SEARCH } from "@/sections";
+import { FILMS, PEOPLE, REELS, SEARCH } from "@/sections";
 
 /** Changed data announces itself, so going to another page does not have to count everything again. */
 const UNTIL_CHANGED = Infinity;
@@ -84,13 +86,15 @@ const settingsRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: async () => {
-    const [agents, languages, libraryFolder, speechModel] = await Promise.all([
+    const [agents, languages, libraryFolder, services, speechModel, tools] = await Promise.all([
       window.shotjay.agents.read(),
       loadCommand("library.languages", {}),
       window.shotjay.library.readFolder(),
+      window.shotjay.services.read(),
       loadCommand("model.state", { model: "speech" }),
+      window.shotjay.tools.read(),
     ]);
-    return { agents, languages, libraryFolder, speechModel };
+    return { agents, languages, libraryFolder, services, speechModel, tools };
   },
   path: "/settings",
 });
@@ -181,6 +185,30 @@ const reelsRoute = createRoute({
   },
 });
 
+const filmsRoute = createRoute({
+  component: function FilmsRoute() {
+    return <FilmsPage {...filmsRoute.useLoaderData()} />;
+  },
+  getParentRoute: () => rootRoute,
+  path: FILMS.path,
+  validateSearch: toFilmSearch,
+  // The order matters: each of these takes its type from the one before.
+  loaderDeps: ({ search }) => search,
+  loader: async ({ deps: { id } }) => {
+    const [films, names, services, songs, sources] = await Promise.all([
+      loadCommand("films.list", {}),
+      loadCommand("people.names", {}),
+      window.shotjay.services.read(),
+      loadCommand("songs.list", {}),
+      loadCommand("sources.list", {}),
+    ]);
+    // The address can still name a film that was deleted.
+    const isThere = films.some((film) => film.id === id);
+    const film = id && isThere ? await loadCommand("films.read", { id }) : undefined;
+    return { film, films, hasDirector: services.director !== null, names, songs, sources };
+  },
+});
+
 /** Hash history, because the packaged app loads from a file and has no server paths. */
 export const router = createRouter({
   defaultErrorComponent: ProblemPage,
@@ -193,6 +221,7 @@ export const router = createRouter({
     searchRoute,
     settingsRoute,
     reelsRoute,
+    filmsRoute,
   ]),
 });
 

@@ -26,14 +26,14 @@ export const AgentAccessCard = ({ savedStatus }: { savedStatus: AgentStatus }) =
     <section className="max-w-[65ch] space-y-3">
       <h2 className="text-sm font-medium">Your own agent</h2>
       <p className="text-sm text-muted-foreground">
-        An agent such as Claude Code can search this library and build reels through MCP. It can
-        also change the reels you made, and take items out of them. It cannot delete a reel, add or
-        remove folders, or name people.
+        An agent such as Claude Code can search this library, build reels and direct films through
+        MCP. It can also change the reels and films you made, and download songs from YouTube for
+        them. It cannot delete a reel or a film, add or remove folders, or name people.
       </p>
       <p className="text-sm text-muted-foreground">
-        If your agent uses a model in the cloud, what it reads leaves this computer: thumbnails, the
-        names of your files and folders, and your reels. Folder and file names can hold the names of
-        people.
+        If your agent uses a model in the cloud, what it reads leaves this computer: pictures of
+        your footage, the names of your files and folders, your reels and your films. The names of
+        files, folders, reels and films, and your wish for a film, can hold the names of people.
       </p>
       <div className="flex items-center gap-2">
         <Switch

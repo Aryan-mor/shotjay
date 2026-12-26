@@ -28,7 +28,17 @@ Other editors have not been tried.
 Shotjay can also make an MP4 of a reel itself: the shots one after another in 1920×1080, with their own
 sound and corrected colors, without music or transitions.
 
-Your own agent, such as Claude Code, can search the library, build reels and suggest labels through
+Shotjay can also make a **film** from a wish: you choose a genre (wedding, romance, comedy, action or silent
+film), people, a length and music, and it finds the moments, follows the faces, cuts to the beat, adds effects,
+words and sounds, and gives an MP4 in 1920×1080. With a language model of your choice (a key for OpenRouter,
+Anthropic, OpenAI or Google, a model on your computer with Ollama or LM Studio, or a command line tool) the film
+gets a story. Without one, you get a montage to the beat. The model reads your wish and words about the moments,
+without the names of people. It sees small pictures of your footage and of the film, with the words in it, only if
+you allow it, and each film has a spending limit. The online services have not been tried with a real key yet.
+Songs come from your files or, with [yt-dlp](https://github.com/yt-dlp/yt-dlp) on your computer, from YouTube.
+You need the right to use them. Settings can install the tools for this.
+
+Your own agent, such as Claude Code, can search the library, build reels, direct films and suggest labels through
 [MCP](https://modelcontextprotocol.io). This is off until you turn it on in Settings, works only on this
 computer and needs a key that the app copies for you. An agent cannot delete a reel, change your folders
 or name people, and it gets no names of people and no spoken words unless you allow that. What an agent
@@ -45,7 +55,14 @@ It cannot search by text that is visible in a picture yet. See the
 [design](docs/plans/2026-12-24-shotjay-design.md) for what it will do, and the
 [plan](docs/plans/2026-12-24-shotjay-plan.md) for the order.
 
-## Run it
+## Install it
+
+Take `Shotjay-Setup-<version>.exe` for Windows from the
+[releases](https://github.com/Aryan-mor/shotjay/releases). It installs for the current user, without
+administrator rights. It is not signed yet, so Windows may warn about it. Shotjay also needs
+[ffmpeg](https://ffmpeg.org): Settings can install it.
+
+## Run it from the source
 
 Needs Node 24+, pnpm, and [ffmpeg](https://ffmpeg.org) with ffprobe on the `PATH`.
 
@@ -56,23 +73,25 @@ pnpm dev
 
 The first run downloads Electron.
 
-To install it on Windows instead, run `pnpm --filter @apps/desktop build:installer` and open
-`apps/desktop/release/Shotjay-Setup-<version>.exe`. It installs for the current user, without
-administrator rights. The installer is not signed yet, so Windows may warn about it.
+To make the installer yourself, run `pnpm --filter @apps/desktop build:installer`. It is written to
+`apps/desktop/release`.
 
 ## Layout
 
-| Path              | What                                                           |
-| ----------------- | -------------------------------------------------------------- |
-| `apps/desktop`    | Electron app: main process, indexer process, preload, React UI |
-| `packages/core`   | Commands and the indexing queue                                |
-| `packages/db`     | SQLite tables, queries and migrations                          |
-| `packages/media`  | Reads videos and photos with ffprobe and ffmpeg                |
-| `packages/mcp`    | Offers the commands to agents                                  |
-| `packages/speech` | Speech recognition with tinyasr, without a database            |
-| `packages/vision` | The search and face models, their download and vectors         |
-| `packages/ui`     | shadcn/ui components, the theme and the icon                   |
-| `docs`            | Design, plan and coding rules                                  |
+| Path                | What                                                           |
+| ------------------- | -------------------------------------------------------------- |
+| `apps/desktop`      | Electron app: main process, indexer process, preload, React UI |
+| `packages/audio`    | Beats of a song, made sounds and the mix of a film             |
+| `packages/core`     | Commands and the indexing queue                                |
+| `packages/db`       | SQLite tables, queries and migrations                          |
+| `packages/film`     | The film plan, genres, checks and camera                       |
+| `packages/media`    | Reads videos and photos with ffprobe and ffmpeg                |
+| `packages/mcp`      | Offers the commands to agents                                  |
+| `packages/services` | Language models of the user, keys and the spending limit       |
+| `packages/speech`   | Speech recognition with tinyasr, without a database            |
+| `packages/vision`   | The search and face models, their download and vectors         |
+| `packages/ui`       | shadcn/ui components, the theme and the icon                   |
+| `docs`              | Design, plan and coding rules                                  |
 
 ## Checks
 

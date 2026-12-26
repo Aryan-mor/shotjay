@@ -186,6 +186,10 @@ Planned in detail in [Phase 7: marks and AI labels](2026-12-26-phase-7-ai-labels
 
 **Done when:** a model on the computer and one online service both label the test moments, labels of the user are untouched, the cost stays within 20 % of the estimate, and nothing is sent while the switch is off.
 
+## Version 2: films
+
+Planned in [Film maker](2026-12-26-film-maker.md), which also says what is built. The owner asked for it before the rest of phase 7. Its `packages/services` holds the services, keys and the limit that the AI labels need, too.
+
 ## Phase 8: first release
 
 - ffmpeg inside the installer with its license and source link, a list of all third-party licenses, README with pictures from free footage, contributing guide.

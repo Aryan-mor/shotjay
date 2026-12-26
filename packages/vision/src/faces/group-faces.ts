@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { dot } from "../vectors/vectors";
 
 /** How alike a face and a group must be on average. Stricter than OpenCV's 0.363 for two faces. */
 const SAME_PERSON = 0.42;
@@ -51,15 +52,6 @@ export interface FaceGroup {
   /** All vectors added up, so that the average likeness takes one comparison. */
   sum: Float32Array;
 }
-
-// A plain loop: a wedding has millions of these comparisons.
-const dot = (one: Float32Array, other: Float32Array): number => {
-  let sum = 0;
-  for (let index = 0; index < one.length; index += 1) {
-    sum += (one[index] ?? 0) * (other[index] ?? 0);
-  }
-  return sum;
-};
 
 /** Whether two faces can be of one person. */
 export const isAlike = (one: Float32Array, other: Float32Array): boolean =>

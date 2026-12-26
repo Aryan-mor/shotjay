@@ -1,7 +1,9 @@
 import type { AgentsApi } from "./agents";
 import type { RunCommand } from "./commands";
 import type { LibraryApi } from "./library";
+import type { ServicesApi } from "./services";
 import type { Theme } from "./theme";
+import type { ToolsApi } from "./tools";
 
 export const SET_THEME_CHANNEL = "theme:set";
 
@@ -15,5 +17,7 @@ export interface WindowApi {
   pathOfFile: (file: File) => string;
   platform: NodeJS.Platform;
   run: RunCommand;
+  services: ServicesApi;
   setTheme: (theme: Theme) => Promise<void>;
+  tools: ToolsApi;
 }

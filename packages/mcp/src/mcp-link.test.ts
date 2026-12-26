@@ -157,6 +157,9 @@ describe("the tools", () => {
     const { tools } = await (await connect()).listTools();
     const destructive = tools.filter(({ annotations }) => annotations?.destructiveHint);
     expect(destructive.map(({ name }) => name).toSorted()).toEqual([
+      "films_change-shots",
+      "films_save",
+      "films_stop",
       "moments_suggest-labels",
       "reels_remove-item",
       "reels_reorder",

@@ -1,5 +1,11 @@
 import type { z } from "zod";
+import { mixFilm } from "@packages/audio/mix";
+import { readSong } from "@packages/audio/read-song";
+import { downloadSong, findSongs } from "@packages/audio/youtube";
 import { makeColorSamples } from "@packages/media/color/color-samples";
+import { drawStrip } from "@packages/media/film/draw-strip";
+import { drawFilmSheet, joinFilm } from "@packages/media/film/join-film";
+import { renderFilmShot } from "@packages/media/film/render-shot";
 import { scanFolder } from "@packages/media/folder/scan-folder";
 import { identifyFile } from "@packages/media/identify/identify-file";
 import { readTimecode } from "@packages/media/identify/timecode";
@@ -14,16 +20,26 @@ import { toProblem } from "../problem";
 import { transcribeFile } from "../speech/transcribe-file";
 import { embedPhoto, embedPictures, embedTexts } from "./embed";
 import { findFacesIn } from "./find-faces";
+import { followFacesIn } from "./follow-faces";
 import {
   COLOR_SAMPLES,
+  DOWNLOAD_SONG,
+  DRAW_STRIP,
   EMBED_PHOTO,
   EMBED_PICTURES,
   EMBED_TEXTS,
+  FILM_SHEET,
+  FILM_SHOT,
   FIND_FACES,
+  FIND_SONGS,
+  FOLLOW_FACES,
   IDENTIFY,
+  JOIN_FILM,
   JOIN_SHOTS,
   MEASURE,
+  MIX_FILM,
   PREVIEW,
+  READ_SONG,
   RENDER_SHOT,
   requestSchema,
   SCAN,
@@ -44,14 +60,23 @@ const runner = <Input extends z.ZodType, Output extends z.ZodType>(
 
 const RUNNERS = new Map([
   runner(COLOR_SAMPLES, ({ tableFolder, ...clip }) => makeColorSamples(clip, tableFolder)),
+  runner(DOWNLOAD_SONG, ({ folder, link }) => downloadSong(link, folder)),
+  runner(DRAW_STRIP, drawStrip),
   runner(EMBED_PICTURES, ({ model, pictures }) => embedPictures(model, pictures)),
   runner(EMBED_PHOTO, ({ file, model }) => embedPhoto(model, file)),
   runner(EMBED_TEXTS, ({ model, texts }) => embedTexts(model, texts)),
+  runner(FILM_SHEET, drawFilmSheet),
+  runner(FILM_SHOT, renderFilmShot),
   runner(FIND_FACES, findFacesIn),
+  runner(FIND_SONGS, ({ count, words }) => findSongs(words, count)),
+  runner(FOLLOW_FACES, followFacesIn),
   runner(IDENTIFY, ({ file, kind }) => identifyFile(file, kind)),
+  runner(JOIN_FILM, joinFilm),
   runner(JOIN_SHOTS, joinShots),
   runner(MEASURE, measureVideo),
+  runner(MIX_FILM, mixFilm),
   runner(PREVIEW, makePreview),
+  runner(READ_SONG, readSong),
   runner(RENDER_SHOT, renderShot),
   runner(SCAN, ({ root }) => scanFolder(root)),
   runner(SPLIT_PHOTO, ({ folders, photo }) => splitPhoto(photo, folders)),

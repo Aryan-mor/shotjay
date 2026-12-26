@@ -39,7 +39,8 @@ const PHOTO_BYTES = 20_000;
 
 export type Content = Pick<WorkItem, "duration" | "frameRate" | "height" | "kind" | "width">;
 
-const framesPerSecond = (frameRate: null | string): number => {
+/** The library keeps a rate as a fraction, such as 30000/1001. */
+export const framesPerSecond = (frameRate: null | string): number => {
   const [frames = 0, seconds = 1] = (frameRate ?? "25/1").split("/").map(Number);
   return frames / seconds;
 };

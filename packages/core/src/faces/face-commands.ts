@@ -29,7 +29,7 @@ import { readAreFacesOff, saveAreFacesOff } from "@packages/db/library/query";
 import { momentIdSchema } from "@packages/db/moments/moment-schema";
 import { findMoment } from "@packages/db/moments/query";
 import { defineCommand, type CoreContext } from "../define-command";
-import { faceFolder } from "../library/library-paths";
+import { faceFolder, filmTrackFolder } from "../library/library-paths";
 
 const LONGEST_NAME = 80;
 
@@ -118,7 +118,9 @@ export const FACE_COMMANDS = {
       faceGroups.forget();
       faceHistory.forget();
       queue.startMore();
-      await rm(faceFolder(folder), { force: true, maxRetries: 3, recursive: true });
+      for (const saved of [faceFolder(folder), filmTrackFolder(folder)]) {
+        await rm(saved, { force: true, maxRetries: 3, recursive: true });
+      }
       // A running search can still write pictures. It removes them itself when it ends.
       await queue.faceSearchesDone();
     },

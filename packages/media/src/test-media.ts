@@ -111,14 +111,14 @@ export const addExif = async (
 };
 
 /** Three takes of 3 seconds with hard cuts. In the middle one, the last 1.5 seconds are blurred. */
-export const makeFilm = async (file: string): Promise<void> => {
+export const makeFilm = async (file: string, seed = 0): Promise<void> => {
   const take = (source: string): string[] => ["-f", "lavfi", "-t", "3", "-i", source];
   await runTool("ffmpeg", [
     ...["-v", "error", "-y", ...take("testsrc2=size=640x360:rate=25")],
     ...take("mandelbrot=size=640x360:rate=25:start_scale=0.02"),
     ...take("smptehdbars=size=640x360:rate=25"),
     ...["-f", "lavfi", "-i", "sine=duration=9", "-filter_complex"],
-    "[1]gblur=sigma=12:enable='gte(t,1.5)'[b];[0][b][2]concat=n=3,format=yuv420p[v]",
+    `[1]gblur=sigma=12:enable='gte(t,1.5)'[b];[0][b][2]concat=n=3,hue=h=${seed},format=yuv420p[v]`,
     ...["-map", "[v]", "-map", "3:a", "-c:v", "libx264", "-preset", "ultrafast", "-g", "12"],
     ...["-c:a", "aac", file],
   ]);

@@ -14,6 +14,7 @@
     "./estimate/*": "./src/estimate/*.ts",
     "./faces/*": "./src/faces/*.ts",
     "./files/*": "./src/files/*.ts",
+    "./films/*": "./src/films/*.ts",
     "./indexing/*": "./src/indexing/*.ts",
     "./library/*": "./src/library/*.ts",
     "./models/*": "./src/models/*.ts",
@@ -22,13 +23,17 @@
     "./problem": "./src/problem.ts",
     "./reels/*": "./src/reels/*.ts",
     "./search/*": "./src/search/*.ts",
+    "./songs/*": "./src/songs/*.ts",
     "./sources/*": "./src/sources/*.ts",
     "./speech/*": "./src/speech/*.ts",
     "./test-library": "./src/test-library.ts"
   },
   "dependencies": {
+    "@packages/audio": "workspace:*",
     "@packages/db": "workspace:*",
+    "@packages/film": "workspace:*",
     "@packages/media": "workspace:*",
+    "@packages/services": "workspace:*",
     "@packages/speech": "workspace:*",
     "@packages/vision": "workspace:*",
     "zod": "^4.6.7"

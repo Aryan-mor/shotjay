@@ -6,9 +6,10 @@ export const normalize = (vector: Float32Array): Float32Array => {
   return vector.map((value) => value / length);
 };
 
+/** A plain loop: a wedding has millions of these comparisons. */
 export const dot = (one: Float32Array, other: Float32Array): number => {
   let sum = 0;
-  for (let index = 0; index < VECTOR_LENGTH; index += 1) {
+  for (let index = 0; index < one.length; index += 1) {
     sum += (one[index] ?? 0) * (other[index] ?? 0);
   }
   return sum;

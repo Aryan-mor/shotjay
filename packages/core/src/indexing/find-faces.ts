@@ -1,32 +1,11 @@
 import { randomUUID } from "node:crypto";
-import path from "node:path";
 import type { z } from "zod";
 import { faceIdSchema, faceVectorSchema } from "@packages/db/faces/face-schema";
 import { millisecondsSchema } from "@packages/db/files/file-schema";
 import { readFrame, saveJpegs } from "@packages/media/picture/frame";
-import { createFaceFinder } from "@packages/vision/faces/find-faces";
 import { FACE_SIZE } from "@packages/vision/faces/upright-face";
-import { FACE_DETECTOR, FACE_RECOGNIZER } from "@packages/vision/model/model-files";
+import { finderOf } from "./face-finder";
 import type { FIND_FACES } from "./tasks";
-
-type Finder = ReturnType<typeof createFaceFinder>;
-
-/** Opening the models takes a moment, so the process keeps them. */
-const finders = new Map<string, Finder>();
-
-const finderOf = (model: string): Finder => {
-  const finder =
-    finders.get(model) ??
-    createFaceFinder(
-      {
-        detector: path.join(model, FACE_DETECTOR.name),
-        recognizer: path.join(model, FACE_RECOGNIZER.name),
-      },
-      process.platform === "win32" ? ["dml", "cpu"] : ["cpu"],
-    );
-  finders.set(model, finder);
-  return finder;
-};
 
 const START = millisecondsSchema.parse(0);
 

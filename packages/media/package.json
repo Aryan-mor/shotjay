@@ -9,6 +9,7 @@
   },
   "exports": {
     "./color/*": "./src/color/*.ts",
+    "./film/*": "./src/film/*.ts",
     "./folder/*": "./src/folder/*.ts",
     "./identify/*": "./src/identify/*.ts",
     "./measure/*": "./src/measure/*.ts",
@@ -22,6 +23,7 @@
   },
   "dependencies": {
     "@packages/db": "workspace:*",
+    "@packages/film": "workspace:*",
     "exifr": "^7.1.3",
     "zod": "^4.6.7"
   },

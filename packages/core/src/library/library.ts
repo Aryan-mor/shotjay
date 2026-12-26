@@ -5,8 +5,10 @@ import { addMissingJobs, restartOldSteps } from "@packages/db/jobs/query";
 import { readLanguages } from "@packages/db/library/query";
 import { listSources } from "@packages/db/sources/query";
 import { WORK_FOLDER } from "@packages/media/picture/work-folder";
+import type { Services } from "@packages/services/service-schema";
 import { createFaceGroups, type FaceGroups } from "../faces/face-groups";
 import { createFaceHistory, type FaceHistory } from "../faces/face-history";
+import { createFilmJobs, type FilmJobs } from "../films/film-jobs";
 import { createQueue, type Queue } from "../indexing/queue";
 import { createWorker, type StartWorker, type Worker } from "../indexing/worker";
 import { MODEL_IDS, type Models } from "../models/models";
@@ -21,11 +23,18 @@ export interface Library extends Hearing {
   db: Database;
   faceGroups: FaceGroups;
   faceHistory: FaceHistory;
+  films: FilmJobs;
   folder: string;
   models: Models;
   queue: Queue;
   search: Search;
+  services: ServiceDesk;
   worker: Worker;
+}
+
+/** The services of the user. Their keys are kept outside of the library. */
+export interface ServiceDesk {
+  read: () => Promise<Services>;
 }
 
 interface LibraryParts {
@@ -33,6 +42,7 @@ interface LibraryParts {
   migrations: string;
   models: Models;
   onChange: () => void;
+  services: ServiceDesk;
   /** Reads files. */
   startIndexer: StartWorker;
   /** Only works for the search, so that nobody waits for it until a file is done. */
@@ -49,6 +59,7 @@ export const openLibrary = ({
   migrations,
   models,
   onChange,
+  services,
   startIndexer,
   startSearcher,
   startSpeaker,
@@ -88,12 +99,14 @@ export const openLibrary = ({
       }
     }),
   );
+  const films = createFilmJobs(db, onChange);
   queue.scan(listSources(db).map(({ id }) => id));
   return {
     close: () => {
       for (const stopListening of listeners) {
         stopListening();
       }
+      films.close();
       searcher.stop();
       queue.close();
       closeDatabase(db);
@@ -101,10 +114,12 @@ export const openLibrary = ({
     db,
     faceGroups,
     faceHistory: createFaceHistory(),
+    films,
     folder,
     models,
     queue,
     search,
+    services,
     speaker,
     speechWasm,
     worker,

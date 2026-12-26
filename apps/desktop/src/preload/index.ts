@@ -12,8 +12,18 @@ import {
   CHANGE_LIBRARY_CHANNEL,
   CHOOSE_FOOTAGE_CHANNEL,
   CHOOSE_PICTURE_CHANNEL,
+  CHOOSE_SONG_CHANNEL,
   READ_LIBRARY_FOLDER_CHANNEL,
+  SHOW_EXPORT_CHANNEL,
 } from "../shared/library";
+import {
+  CHOOSE_SERVICES_CHANNEL,
+  LIST_SERVICE_MODELS_CHANNEL,
+  READ_SERVICES_CHANNEL,
+  REMOVE_SERVICE_CHANNEL,
+  SAVE_SERVICE_CHANNEL,
+} from "../shared/services";
+import { INSTALL_TOOL_CHANNEL, PULL_MODEL_CHANNEL, READ_TOOLS_CHANNEL } from "../shared/tools";
 import { SET_THEME_CHANNEL, type WindowApi } from "../shared/window-api";
 
 const api: WindowApi = {
@@ -29,7 +39,9 @@ const api: WindowApi = {
     change: () => ipcRenderer.invoke(CHANGE_LIBRARY_CHANNEL),
     chooseFootage: () => ipcRenderer.invoke(CHOOSE_FOOTAGE_CHANNEL),
     choosePicture: () => ipcRenderer.invoke(CHOOSE_PICTURE_CHANNEL),
+    chooseSong: () => ipcRenderer.invoke(CHOOSE_SONG_CHANNEL),
     readFolder: () => ipcRenderer.invoke(READ_LIBRARY_FOLDER_CHANNEL),
+    showExport: (file) => ipcRenderer.invoke(SHOW_EXPORT_CHANNEL, file),
   },
   onDataChanged: (onChange) => {
     const listener = (): void => {
@@ -43,8 +55,20 @@ const api: WindowApi = {
   pathOfFile: (file) => webUtils.getPathForFile(file),
   platform: process.platform,
   run: (name, input) => ipcRenderer.invoke(RUN_COMMAND_CHANNEL, name, input),
+  services: {
+    choose: (choices) => ipcRenderer.invoke(CHOOSE_SERVICES_CHANNEL, choices),
+    listModels: (id) => ipcRenderer.invoke(LIST_SERVICE_MODELS_CHANNEL, id),
+    read: () => ipcRenderer.invoke(READ_SERVICES_CHANNEL),
+    remove: (id) => ipcRenderer.invoke(REMOVE_SERVICE_CHANNEL, id),
+    save: (draft) => ipcRenderer.invoke(SAVE_SERVICE_CHANNEL, draft),
+  },
   setTheme: async (theme) => {
     await ipcRenderer.invoke(SET_THEME_CHANNEL, theme);
+  },
+  tools: {
+    install: (id) => ipcRenderer.invoke(INSTALL_TOOL_CHANNEL, id),
+    pullModel: (model) => ipcRenderer.invoke(PULL_MODEL_CHANNEL, model),
+    read: () => ipcRenderer.invoke(READ_TOOLS_CHANNEL),
   },
 };
 

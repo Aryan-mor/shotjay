@@ -102,6 +102,8 @@ export const MOMENT_ORDERS = ["best", "place"] as const;
 export interface MomentFilter extends Labels {
   /** With all folders inside it. Without a folder, the whole source. */
   folder?: string | undefined;
+  /** In one of these folders, with all folders inside them. */
+  folders?: readonly string[] | undefined;
   /** The first day, as 2024-05-01 in the time of this computer. Leaves out files without a date. */
   from?: string | undefined;
   kind?: MediaKind | undefined;
@@ -152,6 +154,7 @@ const fits = (
   db: Connection,
   {
     folder,
+    folders = [],
     from,
     kind,
     minQuality,
@@ -170,6 +173,7 @@ const fits = (
     ...hasLabels(wanted),
     sourceId && eq(files.sourceId, sourceId),
     folder ? isInFolder(folder) : undefined,
+    folders.length > 0 ? or(...folders.map(isInFolder)) : undefined,
     kind && eq(files.kind, kind),
     from ? sql`${correctedDate} >= ${startOfDay(from)}` : undefined,
     to ? sql`${correctedDate} < ${startOfDay(to, 1)}` : undefined,

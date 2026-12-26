@@ -22,9 +22,24 @@ const textResult = (text: string, isError: boolean): CallToolResult => ({
 });
 
 /** These only add something. The other changes replace or remove what was there. */
-const ADDING: ReadonlySet<string> = new Set(["reels.add", "reels.create", "reels.export"]);
+const ADDING: ReadonlySet<string> = new Set([
+  "films.add-moments",
+  "films.create",
+  "films.draft",
+  "films.finish",
+  "films.save-plan",
+  "films.search",
+  "films.shortlist",
+  "reels.add",
+  "reels.create",
+  "reels.export",
+  "songs.add-link",
+]);
 
-/** Each picture after the id of its moment, so that the agent can tell them apart. */
+/** These answer with pictures, each with a text that says what it is. */
+const PICTURES: ReadonlySet<string> = new Set(["films.look", "films.sheet", "moments.pictures"]);
+
+/** Each picture after its text, so that the agent can tell them apart. */
 const pictureResult = (pictures: CommandOutput<"moments.pictures">): CallToolResult => ({
   content: pictures.flatMap(({ id, jpeg }) => [
     { text: id, type: "text" as const },
@@ -58,7 +73,7 @@ export const createToolServer = (
         if (effect !== "read") {
           onChange();
         }
-        return name === "moments.pictures"
+        return PICTURES.has(name)
           ? pictureResult(result.value as CommandOutput<"moments.pictures">)
           : textResult(toText(result.value), false);
       },

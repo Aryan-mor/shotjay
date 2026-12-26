@@ -61,12 +61,14 @@ export const createWorker = (start: StartWorker) => {
   let link: undefined | WorkerLink;
   let lastId = 0;
   let exitsInRow = 0;
+  let isOld = false;
   let idle: ReturnType<typeof setTimeout> | undefined;
 
   /** Forgotten before it is stopped, so that this end counts neither as a crash nor as a lost task. */
   const endIdle = (): void => {
     const ended = link;
     link = undefined;
+    isOld = false;
     ended?.stop();
   };
 
@@ -77,7 +79,7 @@ export const createWorker = (start: StartWorker) => {
     waiting.delete(reply.id);
     if (waiting.size === 0) {
       clearTimeout(idle);
-      idle = setTimeout(endIdle, IDLE_LIMIT);
+      idle = setTimeout(endIdle, isOld ? 0 : IDLE_LIMIT);
     }
   };
 
@@ -131,6 +133,15 @@ export const createWorker = (start: StartWorker) => {
     /** Forgets earlier problems, because the user wants to try again. */
     forgive: (): void => {
       exitsInRow = 0;
+    },
+    /** Takes a new process as soon as this one has no work, because only that one finds new tools. */
+    renew: (): void => {
+      exitsInRow = 0;
+      isOld = waiting.size > 0;
+      if (!isOld) {
+        clearTimeout(idle);
+        endIdle();
+      }
     },
     stop: (): void => {
       clearTimeout(idle);

@@ -33,7 +33,7 @@ Everything else was decided by the author. The ones that shape the product most 
 
 ## Not in the first version
 
-- Building a film: cutting to music, color and sound work, and a finished export. That is version 2. A reel as a plain MP4 is part of version 1.
+- Building a film: cutting to music, color and sound work, and a finished export. That is version 2, see the [film maker](2026-12-26-film-maker.md). A reel as a plain MP4 is part of version 1.
 - Cloud storage, accounts, sharing and a mobile app.
 - Editing or organizing the original files.
 

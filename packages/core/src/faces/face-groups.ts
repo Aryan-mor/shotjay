@@ -27,11 +27,10 @@ import {
   type FaceGroup,
   type FaceToGroup,
 } from "@packages/vision/faces/group-faces";
+import { numbersOf } from "./face-numbers";
 
 /** So many faces are grouped before the app can do something else. */
 const FACES_AT_ONCE = 500;
-
-const numbersOf = (vector: Uint8Array): Float32Array => new Float32Array(vector.slice().buffer);
 
 /** `isAlike` for vectors as they are saved. */
 export const areSavedAlike = (one: Uint8Array, other: Uint8Array): boolean =>

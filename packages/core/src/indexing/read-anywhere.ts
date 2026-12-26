@@ -30,3 +30,29 @@ export const readAnywhere = async <Result>(
   }
   throw problem;
 };
+
+/** Smaller versions of a file are too small to find faces in wide shots. */
+const LEAST_FACE_SIDE = 1280;
+
+interface MainFile {
+  height: null | number;
+  id: FileId;
+  width: null | number;
+}
+
+/** Like `readAnywhere`, but only from places with enough detail for faces. */
+export const readForFaces = <Result>(
+  db: Connection,
+  main: MainFile,
+  read: (place: ReadingPlace, file: string) => Promise<Result>,
+): Promise<Result> => {
+  const longerSide = ({ height, width }: Omit<MainFile, "id">): number =>
+    Math.max(width ?? 0, height ?? 0);
+  return readAnywhere(db, main.id, (place, file) => {
+    const least = Math.min(LEAST_FACE_SIDE, longerSide(main));
+    if (place.id !== main.id && longerSide(place) < least) {
+      throw new Error("This copy is too small to find faces in it");
+    }
+    return read(place, file);
+  });
+};

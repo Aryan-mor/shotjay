@@ -3,12 +3,14 @@ import { CAMERA_COMMANDS } from "./cameras/camera-commands";
 import type { CommandEffect, CoreContext } from "./define-command";
 import { FACE_COMMANDS } from "./faces/face-commands";
 import { FILE_COMMANDS } from "./files/file-commands";
+import { FILM_COMMANDS } from "./films/film-commands";
 import { INDEXING_COMMANDS } from "./indexing/indexing-commands";
 import { MARK_COMMANDS } from "./marks/mark-commands";
 import { MODEL_COMMANDS } from "./models/model-commands";
 import { MOMENT_COMMANDS } from "./moments/moment-commands";
 import { toProblem, type Problem } from "./problem";
 import { REEL_COMMANDS } from "./reels/reel-commands";
+import { SONG_COMMANDS } from "./songs/song-commands";
 import { SOURCE_COMMANDS } from "./sources/source-commands";
 import { SPEECH_COMMANDS } from "./speech/speech-commands";
 
@@ -16,11 +18,13 @@ const COMMANDS = {
   ...CAMERA_COMMANDS,
   ...FACE_COMMANDS,
   ...FILE_COMMANDS,
+  ...FILM_COMMANDS,
   ...INDEXING_COMMANDS,
   ...MARK_COMMANDS,
   ...MODEL_COMMANDS,
   ...MOMENT_COMMANDS,
   ...REEL_COMMANDS,
+  ...SONG_COMMANDS,
   ...SOURCE_COMMANDS,
   ...SPEECH_COMMANDS,
 };
