@@ -27,7 +27,8 @@ const pictureFilter = async ({ cache, profile, rate }: ShotInput): Promise<strin
     VIDEO_RANGE,
     `pad=${WIDTH}:${HEIGHT}:(ow-iw)/2:(oh-ih)/2`,
     "setsar=1",
-    `fps=${rate}`,
+    // Without "pass", a rate below 12.5 drops the only frame of a photo.
+    `fps=${rate}:eof_action=pass`,
     // Holds the last frame, and a photo, until the shot is long enough.
     "tpad=stop=-1:stop_mode=clone",
     "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709",

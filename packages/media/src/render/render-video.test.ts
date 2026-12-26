@@ -28,10 +28,10 @@ const pixel = async (file: string, x: number, y: number): Promise<number[]> => [
   ).subarray(0, 3),
 ];
 
-const render = async (file: string, kind: "photo" | "video"): Promise<string> => {
+const render = async (file: string, kind: "photo" | "video", rate = "25/1"): Promise<string> => {
   const target = path.join(folder, `${path.basename(file)}.mov`);
   const cache = path.join(folder, "cache");
-  const shot = { cache, file, frames: 5, hasSound: false, kind, rate: "25/1", start: 0, target };
+  const shot = { cache, file, frames: 5, hasSound: false, kind, rate, start: 0, target };
   await renderShot(shotInputSchema.parse({ ...shot, profile: "normal" }));
   return target;
 };
@@ -70,5 +70,12 @@ describe("renderShot", () => {
       turned,
     ]);
     await expectUpright(await render(turned, "video"));
+  });
+
+  it("keeps the picture of a photo in a video with few frames a second", async () => {
+    const photo = path.join(folder, "slow.jpg");
+    await makeColor(photo, "red");
+    const [red = 0] = await pixel(await render(photo, "photo", "10/1"), 960, 540);
+    expect(red).toBeGreaterThan(200);
   });
 });
