@@ -14,6 +14,7 @@
     "./measure/*": "./src/measure/*.ts",
     "./picture/*": "./src/picture/*.ts",
     "./preview/*": "./src/preview/*.ts",
+    "./render/*": "./src/render/*.ts",
     "./run-tool": "./src/run-tool.ts",
     "./sound/*": "./src/sound/*.ts",
     "./split/*": "./src/split/*.ts",

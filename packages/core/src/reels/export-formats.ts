@@ -26,7 +26,7 @@ const SECOND = 1000;
 /** Used for photos, and for a video that does not say its rate. */
 const DEFAULT_RATE = 25;
 /** A photo has no length of its own, so a timeline shows it this long. */
-const PHOTO_LENGTH = 5000;
+export const PHOTO_LENGTH = 5000;
 
 const seconds = (milliseconds: number): number => milliseconds / SECOND;
 

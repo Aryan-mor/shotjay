@@ -22,6 +22,7 @@ import { reelIdSchema, reelItemIdSchema, type ReelId } from "@packages/db/reels/
 import { defineCommand, type CoreContext } from "../define-command";
 import { bestRangeOf } from "./best-range";
 import { EXPORT_FORMATS, exportReel } from "./export-reel";
+import { renderReel } from "./render-reel";
 
 const LONGEST_NAME = 80;
 const LONGEST_NOTE = 2000;
@@ -124,6 +125,15 @@ export const REEL_COMMANDS = {
     run: ({ db }, { itemId }) => {
       deleteReelItem(db, itemId);
     },
+  }),
+  "reels.render": defineCommand({
+    // It takes minutes, and an agent's app can stop waiting before that.
+    agents: false,
+    description:
+      "Make an MP4 video of a reel in the exports folder of the library, and return the path of the new file.",
+    effect: "write",
+    input: z.object({ id: reelIdSchema }),
+    run: (context, { id }) => renderReel(context, getReel(context, id)),
   }),
   "reels.reorder": defineCommand({
     agents: true,

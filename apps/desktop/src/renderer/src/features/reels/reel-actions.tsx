@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Download, Trash2 } from "lucide-react";
+import { Download, Film, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { loadCommand, showProblem, useAction } from "@/lib/commands";
 import { REELS } from "@/sections";
@@ -33,14 +33,35 @@ export const ReelActions = ({
   const run = useAction();
   const navigate = useNavigate();
   const [saved, setSaved] = useState("");
+  const [isRendering, setRendering] = useState(false);
 
   const save = async (format: Format): Promise<void> => {
     setSaved(await loadCommand("reels.export", { format, id }));
   };
 
+  const render = async (): Promise<void> => {
+    setRendering(true);
+    try {
+      setSaved(await loadCommand("reels.render", { id }));
+    } finally {
+      setRendering(false);
+    }
+  };
+
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
+        <Button
+          disabled={items.length === 0 || isRendering}
+          onClick={() => {
+            render().catch(showProblem);
+          }}
+          size="sm"
+          variant="outline"
+        >
+          <Film />
+          {isRendering ? "Making the video…" : "Video (MP4)"}
+        </Button>
         {FORMATS.map(({ format, label }) => (
           <Button
             disabled={items.length === 0}
@@ -68,7 +89,7 @@ export const ReelActions = ({
               <AlertDialogDescription>
                 <bdi>{name}</bdi>
                 <br />
-                Your files and the exported lists stay.
+                Your files and the exported lists and videos stay.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

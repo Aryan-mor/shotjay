@@ -131,5 +131,8 @@ export const streamTool = (
     });
   });
 
+/** A time in the form that ffmpeg takes. */
+export const toSeconds = (milliseconds: number): string => (milliseconds / 1000).toFixed(3);
+
 /** Without this prefix, ffmpeg can take a part of a path for a protocol. */
 export const toolInput = (file: string): string => `file:${file}`;
