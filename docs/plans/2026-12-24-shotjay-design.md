@@ -160,16 +160,18 @@ Flat "log" footage looks gray, which makes thumbnails ugly and labels worse. The
 
 An AI model that understands pictures writes the better labels and a one-line description. **The user chooses the service**, as with the voice in StoryPilot, and the code uses the [AI SDK](https://ai-sdk.dev) in the same way.
 
-| Service          | Needs                                           | Pictures leave the computer |
-| ---------------- | ----------------------------------------------- | --------------------------- |
-| On this computer | A program such as Ollama or LM Studio           | No                          |
-| OpenRouter       | A key                                           | Yes                         |
-| Google Vertex AI | A service account                               | Yes                         |
-| Google AI Studio | A key                                           | Yes                         |
-| OpenAI           | A key                                           | Yes                         |
-| Anthropic        | A key                                           | Yes                         |
-| Other            | An address in the OpenAI style, and maybe a key | Yes                         |
+| Service                                                     | Needs                                                                | Pictures leave the computer     |
+| ----------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------- |
+| On this computer                                            | A program such as Ollama or LM Studio                                | No                              |
+| OpenRouter                                                  | A key                                                                | Yes                             |
+| Google Vertex AI                                            | A service account                                                    | Yes                             |
+| Google AI Studio                                            | A key                                                                | Yes                             |
+| OpenAI                                                      | A key                                                                | Yes                             |
+| Anthropic                                                   | A key                                                                | Yes                             |
+| Other                                                       | An address in the OpenAI, Anthropic or Google style, and maybe a key | Yes                             |
+| A command line tool, such as Claude Code, Codex or OpenCode | The tool on this computer, signed in                                 | Yes, unless its model runs here |
 
+- **Command line tools.** An AI tool that is already installed can write the labels with the sign-in it has, so no key is typed into Shotjay. It runs with its own access to files and commands turned off: it only sees the pictures it was sent and answers. Asked for by the owner.
 - **Off at first.** Keys are encrypted with the operating system's key storage, never reach the UI again, and go only to the service they were saved for. Plain http is allowed only on the same computer.
 - **A test before the start.** One picture is sent to check that the model understands pictures and answers in the right form. The user sees the result.
 - For a service outside the computer, turning it on says plainly that thumbnails leave the computer. Names of people and spoken words are not sent, and the text says so.
