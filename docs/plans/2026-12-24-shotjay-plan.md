@@ -149,7 +149,7 @@ Speech (part 5a) is built and waits for the owner to try it, and the camera cloc
 - Cameras write a timecode into their files, and editors count from it. The timeline export therefore reads it from each video, so the drive must be connected for it.
 - Removing a folder from the library also removes its items from reels.
 
-**Not built:** paths relative to a folder. **Not tested:** other editors than Kdenlive; every cut point inside the editor; drop-frame timecode of a real camera. The player on the Reels page plays the moment under an item, so seconds chosen outside of that moment are not played. A small camera copy that was put in a reel before its large file was added keeps its item, but loses its picture and playback.
+**Not built:** paths relative to a folder. **Not tested:** other editors than Kdenlive; drop-frame timecode of a real camera. The player on the Reels page plays the moment under an item, so seconds chosen outside of that moment are not played. A small camera copy that was put in a reel before its large file was added keeps its item, but loses its picture and playback.
 
 **Agent access.** A client in a test, and one against the unpacked build, built a 20-item reel, exported it, and could not delete it. The Claude Code setup command was not run.
 
@@ -164,8 +164,9 @@ What it changes, all still open:
 - A search answers 200 bare ids, without a score and without a way to ask for fewer.
 - The details and pictures of moments do not come in the order they were asked for, and adding to a reel returns only the id of the new item.
 - With one camera's clock wrong, the agent could not order shots by time. It cannot set a clock.
-- It could not tell footage of the event from finished films or from another shoot in the same library.
+- Nothing marks finished films or another shoot in the same library, so the agent had to spot them by eye.
 - Kdenlive makes the project as fast as the fastest clip, here 100 frames a second.
+- Of the cut points in Kdenlive only the first was compared with the footage, and it was right. By its code, Kdenlive counts the frames of a camera timecode at the speed of the project, so a slower clip can start up to 0.6 s late. Not measured.
 
 **Not built:** labels suggested by an agent, because no labels of a person exist yet.
 
