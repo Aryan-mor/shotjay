@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { NO_SERVICES } from "@packages/services/service-schema";
 import { createModelStore, type ModelStore } from "@packages/vision/model/model-store";
 import { runCommand, type CommandInput, type CommandName, type CommandOutput } from "./commands";
 import { runTask } from "./indexing/run-task";
@@ -79,6 +80,7 @@ export const createTestLibrary = async ({
   hasFaces = false,
   hasModel = true,
   hasSpeech = false,
+  services = NO_SERVICES,
 } = {}) => {
   const root = await mkdtemp(path.join(tmpdir(), "shotjay-core-"));
   const footage = path.join(root, "footage");
@@ -103,6 +105,7 @@ export const createTestLibrary = async ({
       migrations: MIGRATIONS,
       models,
       onChange: () => undefined,
+      services: { read: () => Promise.resolve(services) },
       startIndexer: startTestWorker(control),
       startSearcher: startTestWorker(searchControl),
       startSpeaker: startTestWorker(speakerControl),

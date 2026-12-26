@@ -1,9 +1,16 @@
 import path from "node:path";
-import { faceFolder, pictureFolder, previewFolder } from "@packages/core/library/library-paths";
+import {
+  draftFile,
+  faceFolder,
+  pictureFolder,
+  previewFolder,
+} from "@packages/core/library/library-paths";
+import { filmIdSchema } from "@packages/db/films/film-schema";
 
 const ID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 const THUMBNAIL = new RegExp(`^/thumbs/(?<file>${ID})/(?<set>${ID})/(?<picture>\\d{1,12}\\.jpg)$`);
 const FACE = new RegExp(`^/faces/(?<file>${ID})/(?<name>${ID}\\.jpg)$`);
+const FILM = new RegExp(`^/films/(?<id>${ID})\\.mp4$`);
 const PREVIEW = new RegExp(`^/previews/(?<name>${ID}\\.(?:jpg|mp4))$`);
 
 /** The file behind an address of the UI. Every part has a fixed form, so nothing else can be read. */
@@ -18,6 +25,10 @@ export const mediaFile = (url: string, library: string): string | undefined => {
   if (face) {
     const { file = "", name = "" } = face;
     return path.join(faceFolder(library), file, name);
+  }
+  const film = FILM.exec(pathname)?.groups?.id;
+  if (film) {
+    return draftFile(library, filmIdSchema.parse(film));
   }
   const preview = PREVIEW.exec(pathname)?.groups?.name;
   return preview && path.join(previewFolder(library), preview);

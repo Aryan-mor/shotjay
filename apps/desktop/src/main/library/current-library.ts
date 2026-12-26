@@ -1,6 +1,7 @@
 import { BrowserWindow } from "electron";
 import path from "node:path";
-import { openLibrary, type Library } from "@packages/core/library/library";
+import { openLibrary } from "@packages/core/library/library";
+import type { Library, ServiceDesk } from "@packages/core/library/library";
 import { libraryFolderProblem } from "@packages/core/library/library-folder";
 import type { Models } from "@packages/core/models/models";
 import { toProblem } from "@packages/core/problem";
@@ -23,12 +24,13 @@ const tellWindows = throttle(() => {
   }
 }, MESSAGE_PAUSE);
 
-const open = (folder: string, models: Models): Library =>
+const open = (folder: string, models: Models, services: ServiceDesk): Library =>
   openLibrary({
     folder,
     migrations: MIGRATIONS,
     models,
     onChange: tellWindows,
+    services,
     startIndexer,
     startSearcher,
     startSpeaker,
@@ -38,9 +40,9 @@ const open = (folder: string, models: Models): Library =>
 export type CurrentLibrary = ReturnType<typeof keepLibrary>;
 
 /** The library that is open now. There is always exactly one. */
-export const keepLibrary = (folder: string) => {
+export const keepLibrary = (folder: string, services: ServiceDesk) => {
   const models = openModels();
-  let library = open(folder, models);
+  let library = open(folder, models, services);
   return {
     /** Loads the open page again, because saved data changed without it. */
     announce: tellWindows,
@@ -52,7 +54,7 @@ export const keepLibrary = (folder: string) => {
         return problem;
       }
       try {
-        const opened = open(next, models);
+        const opened = open(next, models, services);
         library.close();
         library = opened;
       } catch (error) {
@@ -66,5 +68,10 @@ export const keepLibrary = (folder: string) => {
       library.close();
     },
     get: (): Library => library,
+    /** Lets the work go on with tools that were just installed. */
+    useNewTools: (): void => {
+      library.worker.renew();
+      library.queue.startMore();
+    },
   };
 };

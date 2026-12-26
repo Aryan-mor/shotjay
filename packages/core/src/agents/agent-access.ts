@@ -15,8 +15,9 @@ export interface AgentRules {
   hidesPrivate: boolean;
 }
 
-/** These give names of people or spoken words. */
+/** These give names of people, also as words in a picture, or spoken words. */
 const PRIVATE_COMMANDS: ReadonlySet<string> = new Set([
+  "films.sheet",
   "people.in-moment",
   "people.names",
   "speech.read",

@@ -33,7 +33,7 @@ import {
 import type { Search } from "../search/search";
 import { uniformWords } from "../search/uniform-text";
 import { askSpeaker, type Hearing } from "../speech/ask-speaker";
-import { pathOf, readAnywhere } from "./read-anywhere";
+import { pathOf, readAnywhere, readForFaces } from "./read-anywhere";
 import { saveDetails } from "./save-details";
 import { EMBED_PICTURES, FIND_FACES, IDENTIFY, MEASURE, SPLIT_PHOTO, SPLIT_VIDEO } from "./tasks";
 import { WorkerBlockedError, type Worker } from "./worker";
@@ -42,9 +42,6 @@ const LEAST_SPACE = 1024 ** 3;
 
 /** A film of an hour has thousands of frames, which are asked for in parts. */
 const FRAMES_PER_ASK = 32;
-
-/** Smaller versions of a file are too small to find faces in wide shots. */
-const LEAST_FACE_SIDE = 1280;
 
 const checkSpace = async (folder: string): Promise<void> => {
   const { bavail, bsize } = await statfs(folder);
@@ -155,12 +152,8 @@ export const createSteps = ({
 
   const findFaces = (main: Main) => {
     const parts = timesOf(main);
-    const original = Math.max(main.width ?? 0, main.height ?? 0);
-    return readAnywhere(db, main.id, async (place, file) => {
+    return readForFaces(db, main, async (place, file) => {
       const { height, width } = sizeOf(place);
-      if (place.id !== main.id && Math.max(height, width) < Math.min(LEAST_FACE_SIDE, original)) {
-        throw new Error("This copy is too small to find faces in it");
-      }
       const found: (NewFace & { at: Milliseconds })[] = [];
       for (const times of parts) {
         if (isClosed() || readAreFacesOff(db)) {

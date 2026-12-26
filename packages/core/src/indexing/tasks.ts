@@ -1,10 +1,19 @@
 import { z } from "zod";
-import { faceSchema } from "@packages/db/faces/face-schema";
+import { loudnessSchema, mixInputSchema } from "@packages/audio/mix-schema";
+import { foundSongSchema, songFactsSchema } from "@packages/audio/song-schema";
+import { faceSchema, faceVectorSchema } from "@packages/db/faces/face-schema";
 import { colorProfileSchema } from "@packages/db/files/color-profile-schema";
 import { mediaKindSchema, millisecondsSchema } from "@packages/db/files/file-schema";
 import { vectorSchema } from "@packages/db/moments/vector-schema";
 import { languageSchema, sentenceSchema } from "@packages/db/speech/speech-schema";
+import { faceSampleSchema } from "@packages/film/face-sample-schema";
 import { colorSamplesSchema } from "@packages/media/color/color-samples-schema";
+import {
+  filmSheetSchema,
+  filmShotSchema,
+  joinFilmSchema,
+  stripSchema,
+} from "@packages/media/film/film-schema";
 import { scanSchema } from "@packages/media/folder/scan-schema";
 import { fileDetailsSchema } from "@packages/media/identify/file-details";
 import { measureInputSchema, measureSchema } from "@packages/media/measure/measure-schema";
@@ -142,6 +151,76 @@ export const FIND_FACES = defineTask({
   }),
   name: "find-faces",
   output: z.array(faceSchema.extend({ at: millisecondsSchema })),
+});
+
+export const FOLLOW_FACES = defineTask({
+  input: z.object({
+    file: z.string(),
+    height: z.number().int().positive(),
+    kind: mediaKindSchema,
+    /** The folder with the face model. */
+    model: z.string(),
+    /** Whom to look for, each with a few saved faces. */
+    people: z.array(z.object({ id: z.string(), vectors: z.array(faceVectorSchema) })),
+    profile: colorProfileSchema,
+    seconds: z.number().nonnegative(),
+    /** In seconds. */
+    start: z.number().nonnegative(),
+    /** Where the color tables for ffmpeg are kept. */
+    tableFolder: z.string(),
+    width: z.number().int().positive(),
+  }),
+  name: "follow-faces",
+  output: z.array(faceSampleSchema),
+});
+
+export const FILM_SHOT = defineTask({
+  input: filmShotSchema,
+  name: "film-shot",
+  output: z.void(),
+});
+
+export const JOIN_FILM = defineTask({
+  input: joinFilmSchema,
+  name: "join-film",
+  output: z.void(),
+});
+
+export const FILM_SHEET = defineTask({
+  input: filmSheetSchema,
+  name: "film-sheet",
+  output: z.void(),
+});
+
+export const DRAW_STRIP = defineTask({
+  input: stripSchema,
+  name: "draw-strip",
+  /** A JPEG in base64. */
+  output: z.string(),
+});
+
+export const MIX_FILM = defineTask({
+  input: mixInputSchema,
+  name: "mix-film",
+  output: loudnessSchema,
+});
+
+export const READ_SONG = defineTask({
+  input: z.object({ file: z.string(), target: z.string(), work: z.string() }),
+  name: "read-song",
+  output: songFactsSchema,
+});
+
+export const FIND_SONGS = defineTask({
+  input: z.object({ count: z.number().int().positive(), words: z.string() }),
+  name: "find-songs",
+  output: z.array(foundSongSchema),
+});
+
+export const DOWNLOAD_SONG = defineTask({
+  input: z.object({ folder: z.string(), link: z.string() }),
+  name: "download-song",
+  output: z.object({ file: z.string(), title: z.string() }),
 });
 
 export const TIMECODE = defineTask({

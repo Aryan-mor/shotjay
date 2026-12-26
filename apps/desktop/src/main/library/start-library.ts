@@ -1,4 +1,5 @@
 import { dialog } from "electron";
+import type { ServiceDesk } from "@packages/core/library/library";
 import { hasLibrary } from "@packages/core/library/library-folder";
 import { serveMedia } from "../media/media-protocol";
 import { keepLibrary, type CurrentLibrary } from "./current-library";
@@ -34,12 +35,12 @@ const folderToOpen = (): string | undefined => {
 };
 
 /** Opens the library. Undefined when the user wants to quit instead. */
-export const startLibrary = (): CurrentLibrary | undefined => {
+export const startLibrary = (services: ServiceDesk): CurrentLibrary | undefined => {
   const folder = folderToOpen();
   if (!folder) {
     return undefined;
   }
-  const library = keepLibrary(folder);
+  const library = keepLibrary(folder, services);
   registerLibraryHandlers(library);
   serveMedia(() => library.get().folder);
   return library;

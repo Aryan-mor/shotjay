@@ -20,9 +20,12 @@
     "./moments/*": "./src/moments/*.ts",
     "./speech/*": "./src/speech/*.ts",
     "./sources/*": "./src/sources/*.ts",
-    "./reels/*": "./src/reels/*.ts"
+    "./reels/*": "./src/reels/*.ts",
+    "./films/*": "./src/films/*.ts",
+    "./songs/*": "./src/songs/*.ts"
   },
   "dependencies": {
+    "@packages/film": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
     "zod": "^4.6.7"
   },

@@ -2,6 +2,7 @@ import {
   Clapperboard,
   FolderOpen,
   ListChecks,
+  Projector,
   Search,
   Settings,
   UsersRound,
@@ -54,6 +55,15 @@ export const REELS: Section = {
   title: "Reels",
 };
 
+export const FILMS: Section = {
+  icon: Projector,
+  path: "/films",
+  plans: [],
+  summary:
+    "Say what you want to see. Shotjay finds the moments, cuts them to music and makes a film.",
+  title: "Films",
+};
+
 export const INDEXING: Section = {
   icon: ListChecks,
   path: "/indexing",
@@ -71,6 +81,6 @@ export const SETTINGS: Section = {
 };
 
 export const SECTION_GROUPS = [
-  { sections: [LIBRARY, SEARCH, PEOPLE, REELS], title: "Footage" },
+  { sections: [LIBRARY, SEARCH, PEOPLE, REELS, FILMS], title: "Footage" },
   { sections: [INDEXING, SETTINGS], title: "System" },
 ] as const;

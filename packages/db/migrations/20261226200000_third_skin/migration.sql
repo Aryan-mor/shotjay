@@ -1,0 +1,1 @@
+ALTER TABLE `film_plans` ADD `cast` text DEFAULT '{"candidates":[],"people":[],"songs":[]}' NOT NULL;

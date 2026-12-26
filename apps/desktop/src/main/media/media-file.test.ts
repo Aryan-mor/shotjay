@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { faceUrl, previewUrl, thumbnailUrl } from "../../shared/media-url";
+import { draftUrl, faceUrl, previewUrl, thumbnailUrl } from "../../shared/media-url";
 import { mediaFile, parseRange } from "./media-file";
 
 const LIBRARY = path.resolve("library");
@@ -14,6 +14,12 @@ describe("mediaFile", () => {
     );
     expect(mediaFile(previewUrl(`${FILE}.mp4`), LIBRARY)).toBe(
       path.join(LIBRARY, "cache", "previews", `${FILE}.mp4`),
+    );
+  });
+
+  it("finds the drafts of films", () => {
+    expect(mediaFile(draftUrl(FILE, 2), LIBRARY)).toBe(
+      path.join(LIBRARY, "cache", "films", `${FILE}.mp4`),
     );
   });
 
@@ -32,6 +38,8 @@ describe("mediaFile", () => {
     `/thumbs/${FILE}/%2e%2e/1.jpg`,
     `/previews/${FILE}.mp4/../../../library.sqlite`,
     `/previews/${FILE}.sqlite`,
+    `/films/parts/${FILE}.mp4`,
+    "/films/..%2f..%2flibrary.sqlite",
   ])("does not open %s", (place) => {
     expect(mediaFile(`shotjay://library${place}`, LIBRARY)).toBeUndefined();
   });

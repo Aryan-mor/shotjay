@@ -73,7 +73,9 @@ changes.
   `packages/db`: tables, queries, migrations. `packages/media`: reads files with ffprobe and ffmpeg.
   `packages/vision`: the search and face models, their download and their vectors, no database. `packages/ui`:
   shadcn/ui components, the theme and the icon, no app logic. `packages/speech`: tinyasr, its model
-  files and what is said in a sound, no database. `packages/mcp`: the server for agents. The design lists the packages that follow.
+  files and what is said in a sound, no database. `packages/mcp`: the server for agents. `packages/film`: the
+  film plan, its checks, recipes, beats and camera, no files. `packages/audio`: finds beats, makes sounds and
+  the mix. `packages/services`: the models of the user, keys, prices and the limit. The design lists the packages that follow.
   Create one only when its first code lands.
 - **Commands.** Everything the user can do with saved data is a command in `packages/core`, listed in
   `commands.ts`. Each one checks its input with Zod and says whether agents may use it. In the renderer,
@@ -95,6 +97,18 @@ changes.
 - **Reels.** A reel item is a file and a range, never a moment id, so a new split does not change a reel.
   Exports only add files in the library's `exports/` folder. The timeline counts from the timecode of
   each video, which is read at export time.
+- **Films.** A model only writes a film plan (`packages/film/src/plan-schema.ts`) in the fixed words of
+  `vocabulary.ts`. It never gets a path, a file or a name: send text to it through `hideNames`. A new word needs
+  the renderer (`packages/media/src/film`), the schema and the test of its picture. Drawn shots are kept by what
+  made them, so raise `VERSION` in `packages/core/src/films/render-film.ts` when the drawing changes. Stay in RGB
+  until the end of a filter: a change to YUV in between guesses the range and makes black gray. A film may be made
+  without any model, and no sound of a camera is in it. The short names of a plan (P1, S1, c042) stand for its own `cast`, so
+  read a saved plan with `readPlanParts` and only use `readFilmParts` for a new one.
+- **Tools and keys.** The app installs tools only with the package manager of the system, after a click
+  (`apps/desktop/src/main/tools`). Keys stay in the main process, encrypted. The renderer only learns whether
+  there is one.
+- **Changing part of something.** `.partial()` keeps the defaults of Zod, so a field that is not sent would be
+  emptied. Put defaults only into the schema for new things.
 - **Dates.** `files.capturedAt` is what the camera wrote. Show and filter `correctedDate`
   (`packages/db/src/cameras`), which adds the user's correction of the camera's clock.
 - **Faces.** The user's say about a face (`face_marks`) outlives a new run, so apply it wherever faces
