@@ -1,7 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import type { FolderSummary, SourceSummary } from "@/features/library/source-summary";
 import { SEARCH } from "@/sections";
 import type { CommandOutput } from "@packages/core/commands";
+import { Input } from "@packages/ui/components/input";
 import {
   Select,
   SelectContent,
@@ -9,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@packages/ui/components/select";
-import { isSearch, type MomentFilter } from "./moment-filter";
+import { isSearch, toMomentFilter, type MomentFilter } from "./moment-filter";
 
 interface Choice {
   change: MomentFilter;
@@ -114,6 +116,42 @@ const FilterField = ({ choices, filter, name }: FilterFieldProps) => {
   );
 };
 
+interface DayFieldProps {
+  field: "from" | "to";
+  filter: MomentFilter;
+  label: string;
+}
+
+/** Keeps its own text, so that the address does not get in the way while a date is typed. */
+const DayField = ({ field, filter, label }: DayFieldProps) => {
+  const navigate = useNavigate();
+  const input = useRef<HTMLInputElement>(null);
+  const day = filter[field];
+  // The sidebar can clear the filter while the page stays.
+  useEffect(() => {
+    if (input.current && document.activeElement !== input.current) {
+      input.current.value = day ?? "";
+    }
+  }, [day]);
+  return (
+    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+      {label}
+      <Input
+        className="h-8 w-auto"
+        defaultValue={day ?? ""}
+        onChange={({ target }) => {
+          const typed = toMomentFilter({ [field]: target.value })[field];
+          if (typed !== day) {
+            void navigate({ search: { ...filter, [field]: typed }, to: SEARCH.path });
+          }
+        }}
+        ref={input}
+        type="date"
+      />
+    </label>
+  );
+};
+
 interface FilterBarProps {
   filter: MomentFilter;
   names: CommandOutput<"people.names">;
@@ -130,6 +168,8 @@ export const FilterBar = ({ filter, names, sources }: FilterBarProps) => (
     <FilterField choices={QUALITIES} filter={filter} name="Quality" />
     <FilterField choices={PLACES} filter={filter} name="Place" />
     <FilterField choices={TIMES} filter={filter} name="Time" />
+    <DayField field="from" filter={filter} label="From" />
+    <DayField field="to" filter={filter} label="To" />
     {isSearch(filter) ? null : <FilterField choices={ORDERS} filter={filter} name="Order" />}
   </div>
 );

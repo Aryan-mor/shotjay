@@ -1,3 +1,5 @@
+import type { Camera } from "@/features/cameras/camera";
+import { CameraTable } from "@/features/cameras/camera-table";
 import { useAction } from "@/lib/commands";
 import { Badge } from "@packages/ui/components/badge";
 import { Button } from "@packages/ui/components/button";
@@ -14,10 +16,11 @@ import { RemoveSource } from "./remove-source";
 import { describeSource, type SourceSummary } from "./source-summary";
 
 interface SourceCardProps {
+  cameras: readonly Camera[];
   source: SourceSummary;
 }
 
-export const SourceCard = ({ source }: SourceCardProps) => {
+export const SourceCard = ({ cameras, source }: SourceCardProps) => {
   const run = useAction();
   return (
     <Card>
@@ -44,8 +47,9 @@ export const SourceCard = ({ source }: SourceCardProps) => {
         </CardAction>
       </CardHeader>
       {source.folders.length > 0 ? (
-        <CardContent>
+        <CardContent className="space-y-6">
           <FolderTable folders={source.folders} />
+          {cameras.length > 0 ? <CameraTable cameras={cameras} /> : null}
         </CardContent>
       ) : null}
     </Card>

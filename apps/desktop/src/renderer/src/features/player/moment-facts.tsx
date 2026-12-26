@@ -31,6 +31,7 @@ const listFacts = ({ moment, reasons = [] }: MomentFactsProps): [string, string]
     camera,
     capturedAt,
     height,
+    isDateCorrected,
     kind,
     labels,
     light,
@@ -48,7 +49,10 @@ const listFacts = ({ moment, reasons = [] }: MomentFactsProps): [string, string]
     ["Sound", loudness === null ? undefined : `${Math.round(loudness)} dB`],
     ["Size", width && height ? `${width} × ${height}` : undefined],
     ["Camera", camera ?? undefined],
-    ["Taken", capturedAt ? formatDate(capturedAt) : undefined],
+    [
+      isDateCorrected ? "Taken (corrected)" : "Taken",
+      capturedAt ? formatDate(capturedAt) : undefined,
+    ],
     ["Looks like", describeScene(labels) || undefined],
     ["Found by", describeReasons(reasons) || undefined],
   ];

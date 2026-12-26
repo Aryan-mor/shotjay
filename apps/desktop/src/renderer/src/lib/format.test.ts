@@ -6,6 +6,7 @@ import {
   formatLength,
   formatSize,
   formatTotalLength,
+  toDateTimeInput,
 } from "./format";
 
 describe("format", () => {
@@ -31,5 +32,12 @@ describe("format", () => {
     [formatSize(900), "0.9 kB"],
   ])("writes %s as %s", (written, expected) => {
     expect(written).toBe(expected);
+  });
+});
+
+describe("toDateTimeInput", () => {
+  it("gives the time of this computer, without parts of a second", () => {
+    const date = new Date(2024, 4, 1, 14, 5, 9, 480);
+    expect(toDateTimeInput(date)).toBe("2024-05-01T14:05:09");
   });
 });

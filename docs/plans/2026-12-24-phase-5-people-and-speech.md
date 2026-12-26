@@ -2,7 +2,7 @@
 
 Date: 2026-12-24. Details of phase 5 of the [build plan](2026-12-24-shotjay-plan.md), which follows the approved [design](2026-12-24-shotjay-design.md). Written so that someone who did not see the earlier work can start.
 
-**Status: 5a built, waiting for the owner to try it. 5b built, being tried on a copy of the test library.** Phases 0 to 4 are done. Update this line and the results below while you work.
+**Status: 5a built, waiting for the owner to try it. 5b built, being tried on a copy of the test library.** 5c built, tried with made-up clips and the queries on a copy of the library. Phases 0 to 4 are done. Update this line and the results below while you work.
 
 ## Goal
 
@@ -260,3 +260,16 @@ Written before the run. For each of the 10 largest groups, 50 random faces are l
 **Result, 2026-12-25** (132,937 faces, 3,194 groups, after the last pass): all 10 largest groups are inside the goal. The worst had about 4 of 50 that were another person or no face, the others 0 to 2. Judged by eye by the agent; the owner's check by name is still open. The names the user typed all survived the last pass.
 
 **Speed on that library.** The People list took 3.3 s and the suggestions 8 s. An index that holds what the list counts, reading only the marked files again, and comparing the pictures of two groups only when they look alike brought the real functions to about 0.2 s and 1.2 s (measured outside the app).
+
+### 5c, built (2026-12-26)
+
+The table `camera_clocks`, the camera list with "Correct the clock" on the Library page, the hint, the From and To filter in search with the number of files without a date, and "Taken (corrected)" in the player. The corrected date is made in one place, `packages/db/src/cameras/corrected-date.ts`; `files.capturedAt` keeps what the camera wrote. Agents see corrected dates and can filter by date, but cannot set a clock.
+
+- Days are days in the time zone of the computer.
+- Files that name no camera are one group of their own, "Unknown camera".
+- The camera list counts main files only. A small camera copy without a camera name keeps its own date in the list of a folder.
+- With only two cameras that are far apart, the hint appears on both.
+
+**On a copy of the library** (the queries, without the app): the upgrade applies, one camera is about three and a half years behind and is the only one the hint fits, and after a correction the day of the event holds moments of every camera that was there. Counting by date took 16 ms, listing the cameras 5 ms.
+
+**Not tested.** Correcting that camera in the app from a picture, so the time of day is not checked. The packaged app.

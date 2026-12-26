@@ -32,7 +32,7 @@ export const LIBRARY: Section = {
 export const SEARCH: Section = {
   icon: Search,
   path: "/search",
-  plans: ["Filter by shot size and by date"],
+  plans: ["Filter by shot size"],
   summary:
     "Every moment Shotjay found in your videos and photos. Describe one, or search with a picture.",
   title: "Search",

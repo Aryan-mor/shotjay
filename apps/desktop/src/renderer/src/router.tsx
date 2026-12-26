@@ -34,10 +34,16 @@ const rootRoute = createRootRoute({
 
 const libraryRoute = createRoute({
   component: function LibraryRoute() {
-    return <LibraryPage sources={libraryRoute.useLoaderData()} />;
+    return <LibraryPage {...libraryRoute.useLoaderData()} />;
   },
   getParentRoute: () => rootRoute,
-  loader: () => loadCommand("sources.list", {}),
+  loader: async () => {
+    const [cameras, sources] = await Promise.all([
+      loadCommand("cameras.list", {}),
+      loadCommand("sources.list", {}),
+    ]);
+    return { cameras, sources };
+  },
   path: "/",
 });
 
@@ -97,14 +103,18 @@ const searchRoute = createRoute({
   validateSearch: toMomentFilter,
   // The order matters: each of these takes its type from the one before.
   // The text is left out, because typing changes nothing here.
-  loaderDeps: ({ search: { folder, kind, minQuality, people, place, sourceId, time } }) => ({
+  loaderDeps: ({
+    search: { folder, from, kind, minQuality, people, place, sourceId, time, to },
+  }) => ({
     folder,
+    from,
     kind,
     minQuality,
     people,
     place,
     sourceId,
     time,
+    to,
   }),
   loader: async ({ deps }) => {
     const [count, model, names, sources] = await Promise.all([

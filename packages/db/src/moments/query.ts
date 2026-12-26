@@ -1,5 +1,6 @@
-import { and, eq, exists, gt, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, countDistinct, eq, exists, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
+import { correctedDate, isDateCorrected } from "../cameras/corrected-date";
 import { countWhere } from "../count-where";
 import type { Connection } from "../database";
 import type { PersonId } from "../faces/face-schema";
@@ -66,12 +67,16 @@ export const MOMENT_ORDERS = ["best", "place"] as const;
 export interface MomentFilter extends Labels {
   /** With all folders inside it. Without a folder, the whole source. */
   folder?: string | undefined;
+  /** The first day, as 2024-05-01 in the time of this computer. Leaves out files without a date. */
+  from?: string | undefined;
   kind?: MediaKind | undefined;
   /** Leaves out moments that were measured and are worse. */
   minQuality?: number | undefined;
   /** All of them are in the moment. */
   people?: readonly PersonId[] | undefined;
   sourceId?: SourceId | undefined;
+  /** The last day, which counts too. */
+  to?: string | undefined;
 }
 
 const isInFolder = (folder: string) =>
@@ -107,9 +112,15 @@ const hasPeople = (db: Connection, wanted: readonly PersonId[]) =>
     ),
   );
 
+const startOfDay = (day: string, daysLater = 0): number => {
+  const date = new Date(`${day}T00:00`);
+  date.setDate(date.getDate() + daysLater);
+  return date.getTime();
+};
+
 const fits = (
   db: Connection,
-  { folder, kind, minQuality, people = [], sourceId, ...wanted }: MomentFilter,
+  { folder, from, kind, minQuality, people = [], sourceId, to, ...wanted }: MomentFilter,
 ) =>
   and(
     ...hasPeople(db, people),
@@ -117,6 +128,8 @@ const fits = (
     sourceId && eq(files.sourceId, sourceId),
     folder ? isInFolder(folder) : undefined,
     kind && eq(files.kind, kind),
+    from ? sql`${correctedDate} >= ${startOfDay(from)}` : undefined,
+    to ? sql`${correctedDate} < ${startOfDay(to, 1)}` : undefined,
     minQuality === undefined
       ? undefined
       : or(isNull(moments.quality), gt(moments.quality, minQuality)),
@@ -159,8 +172,22 @@ export const listCandidates = (db: Connection, filter: MomentFilter) =>
 
 export type Candidate = ReturnType<typeof listCandidates>[number];
 
-export const countMoments = (db: Connection, filter: MomentFilter) =>
-  db
+/** The files that a date leaves out because they have none. */
+const countUndated = (db: Connection, { from, to, ...others }: MomentFilter): number => {
+  if (!from && !to) {
+    return 0;
+  }
+  const found = db
+    .select({ count: countDistinct(moments.fileId) })
+    .from(moments)
+    .innerJoin(files, eq(files.id, moments.fileId))
+    .where(and(fits(db, others), isNull(files.capturedAt)))
+    .get();
+  return found?.count ?? 0;
+};
+
+export const countMoments = (db: Connection, filter: MomentFilter) => {
+  const counted = db
     .select({
       measured: countWhere(sql`${moments.quality} is not null`),
       total: countWhere(sql`1`),
@@ -169,6 +196,8 @@ export const countMoments = (db: Connection, filter: MomentFilter) =>
     .innerJoin(files, eq(files.id, moments.fileId))
     .where(fits(db, filter))
     .get() ?? { measured: 0, total: 0 };
+  return { ...counted, undated: countUndated(db, filter) };
+};
 
 export const readMoments = (db: Connection, ids: readonly MomentId[]) => {
   const pictures = db
@@ -197,13 +226,14 @@ export const readMoments = (db: Connection, ids: readonly MomentId[]) => {
       bestEnd: moments.bestEnd,
       bestStart: moments.bestStart,
       camera: files.camera,
-      capturedAt: files.capturedAt,
+      capturedAt: correctedDate,
       end: moments.end,
       fileId: moments.fileId,
       flicker: moments.flicker,
       folder: files.folder,
       height: files.height,
       id: moments.id,
+      isDateCorrected,
       kind: files.kind,
       light: moments.light,
       loudness: moments.loudness,

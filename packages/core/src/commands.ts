@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CAMERA_COMMANDS } from "./cameras/camera-commands";
 import type { CommandEffect, CoreContext } from "./define-command";
 import { FACE_COMMANDS } from "./faces/face-commands";
 import { FILE_COMMANDS } from "./files/file-commands";
@@ -11,6 +12,7 @@ import { SOURCE_COMMANDS } from "./sources/source-commands";
 import { SPEECH_COMMANDS } from "./speech/speech-commands";
 
 const COMMANDS = {
+  ...CAMERA_COMMANDS,
   ...FACE_COMMANDS,
   ...FILE_COMMANDS,
   ...INDEXING_COMMANDS,

@@ -129,7 +129,7 @@ What it changes:
 
 Planned in detail in [Phase 5: people and speech](2026-12-24-phase-5-people-and-speech.md).
 
-Speech (part 5a) is built and waits for the owner to try it; what was built differently and not tested is in the results there.
+Speech (part 5a) is built and waits for the owner to try it, and the camera clock and date filter (part 5c) are built and not yet tried on real footage; what was built differently and not tested is in the results there.
 
 - Faces on large frames, grouping, naming, joining and splitting.
 - Correcting the clock of a camera, and then the date filter.
@@ -142,7 +142,7 @@ Speech (part 5a) is built and waits for the owner to try it; what was built diff
 - Reels with order and range, and export as JSON, CSV and OpenTimelineIO.
 - `packages/mcp` from StoryPilot, on port 47661 so that both apps can run together. Only commands marked for agents are offered.
 
-**Status: reels and agent access built, not yet tried with a real agent.** Built while part 5c and the owner's checks of 5a and 5b are still open.
+**Status: reels and agent access built, not yet tried with a real agent.** Built before part 5c, while the owner's checks of 5a and 5b were still open.
 
 - A reel item is a file and a range. A moment is added with its whole length; the best seconds can be taken with one press.
 - Export writes a new file into `exports/` and never replaces one. Reading a reel and its exports hold no names of people.
