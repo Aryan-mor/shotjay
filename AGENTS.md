@@ -103,6 +103,11 @@ changes.
   next to the main bundle. Corrections of the user live in `speech_marks` and outlive a new run.
   `speech_text` is an FTS5 table that a hand-written migration made. The languages are listed in
   `packages/db/src/speech/languages.ts`, and each has one file in `packages/speech/src/model-files.ts`.
+- **Marks.** What the user or an agent says about a moment (favorite, hidden, a label) is saved in
+  `user_marks` by file and range. `applyMarks` (`packages/db/src/marks`) writes it into the moments, so
+  call it wherever moments are made. The newest mark counts, also one that takes something back. Read
+  a label through `effective-label.ts`, and let each writer replace only the labels of its own source.
+  Every list or count of moments leaves out the hidden ones.
 - **Search model.** Pinned to one revision with checksums in `packages/vision/src/model/model-files.ts`.
   Tests never load it: `packages/core/src/test-model.ts` answers in its place.
 - **Tests with clips** need ffmpeg and ffprobe on the `PATH`.

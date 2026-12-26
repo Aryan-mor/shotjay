@@ -13,7 +13,7 @@ const PHRASES = {
 /** How much better one side has to fit. Between the two, a moment gets no label. */
 const SURE = 0.011;
 
-const choose = <Pair extends (typeof LABELS)[keyof typeof LABELS]>(
+const choose = <Pair extends (typeof LABELS)["place" | "time"]>(
   [first, second]: Pair,
   difference: number,
 ): Pair[number] | undefined => {

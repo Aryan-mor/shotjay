@@ -1,8 +1,8 @@
-import { index, primaryKey, real, sqliteTable } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, real, sqliteTable } from "drizzle-orm/sqlite-core";
 import { checkedBytes, checkedInteger, checkedText } from "../checked-column";
 import { millisecondsSchema } from "../files/file-schema";
 import { fileId, files } from "../files/table";
-import { labelGroupSchema, labelValueSchema } from "./label-schema";
+import { labelGroupSchema, labelSourceSchema, labelValueSchema } from "./label-schema";
 import { momentIdSchema, pictureSetSchema } from "./moment-schema";
 import { vectorSchema } from "./vector-schema";
 
@@ -21,6 +21,9 @@ export const moments = sqliteTable(
       .references(() => files.id, { onDelete: "cascade" }),
     flicker: real("flicker"),
     id: momentId("id").primaryKey(),
+    /** This and the next one follow the marks of the user. */
+    isFavorite: integer("is_favorite", { mode: "boolean" }).notNull().default(false),
+    isHidden: integer("is_hidden", { mode: "boolean" }).notNull().default(false),
     light: real("light"),
     loudness: real("loudness"),
     pictureSet: checkedText(pictureSetSchema)("picture_set").notNull(),
@@ -47,7 +50,7 @@ export const frames = sqliteTable(
   (table) => [primaryKey({ columns: [table.momentId, table.at] })],
 );
 
-/** What the index says about a moment, in fixed words. */
+/** What a moment is, in fixed words. Each source has its own row, so that none removes another. */
 export const labels = sqliteTable(
   "labels",
   {
@@ -55,9 +58,10 @@ export const labels = sqliteTable(
     momentId: momentId("moment_id")
       .notNull()
       .references(() => moments.id, { onDelete: "cascade" }),
+    source: checkedText(labelSourceSchema)("source").notNull(),
     value: checkedText(labelValueSchema)("value").notNull(),
   },
-  (table) => [primaryKey({ columns: [table.momentId, table.group] })],
+  (table) => [primaryKey({ columns: [table.momentId, table.group, table.source] })],
 );
 
 export type Moment = typeof moments.$inferSelect;

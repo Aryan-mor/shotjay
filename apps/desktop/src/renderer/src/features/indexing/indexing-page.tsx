@@ -1,4 +1,5 @@
 import type { SourceSummary } from "@/features/library/source-summary";
+import { LostMarksCard, type LostMark } from "@/features/marks/lost-marks-card";
 import { FACE_MODEL_TEXT } from "@/features/models/face-model-text";
 import { ModelCard, type ModelState } from "@/features/models/model-card";
 import { SEARCH_MODEL_TEXT } from "@/features/models/search-model-text";
@@ -15,6 +16,7 @@ interface IndexingPageProps {
   sources: readonly SourceSummary[];
   faceModel: ModelState;
   failures: CommandOutput<"indexing.failures">;
+  lostMarks: readonly LostMark[];
   model: ModelState;
   speechModel: ModelState;
   status: IndexingStatus;
@@ -23,6 +25,7 @@ interface IndexingPageProps {
 export const IndexingPage = ({
   faceModel,
   failures,
+  lostMarks,
   model,
   sources,
   speechModel,
@@ -44,6 +47,7 @@ export const IndexingPage = ({
         status={status}
       />
       {failures.length > 0 ? <FailuresCard failures={failures} total={status.failed} /> : null}
+      {lostMarks.length > 0 ? <LostMarksCard marks={lostMarks} /> : null}
     </div>
   </>
 );

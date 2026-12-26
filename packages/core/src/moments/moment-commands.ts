@@ -28,6 +28,9 @@ const filterSchema = labelsSchema.extend({
   kind: mediaKindSchema.optional(),
   /** From 0 to 1. Moments that were not measured yet always count. */
   minQuality: z.number().min(0).max(1).optional(),
+  onlyFavorites: z.boolean().optional(),
+  /** Moments that the user hid. They are left out otherwise. */
+  onlyHidden: z.boolean().optional(),
   /** All of them are in the moment. */
   people: z.array(personIdSchema).optional(),
   sourceId: sourceIdSchema.optional(),
@@ -89,7 +92,7 @@ export const MOMENT_COMMANDS = {
   }),
   "moments.read": defineCommand({
     agents: true,
-    description: `Describe up to ${MOMENTS_PER_READ} moments: file, times, best seconds and quality.`,
+    description: `Describe up to ${MOMENTS_PER_READ} moments: file, times, best seconds, quality, and labels with who gave them.`,
     effect: "read",
     input: z.object({ ids: z.array(momentIdSchema).max(MOMENTS_PER_READ) }),
     run: ({ db }, { ids }) => readMoments(db, ids),

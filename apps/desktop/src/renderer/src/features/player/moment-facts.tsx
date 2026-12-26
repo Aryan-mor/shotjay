@@ -15,12 +15,6 @@ const describeShake = (shake: number): string => {
 
 const share = (value: null | number): string => (value === null ? "–" : formatPercent(value));
 
-const PLACES = { indoor: "Indoors", outdoor: "Outdoors" };
-const TIMES = { day: "By day", night: "At night" };
-
-const describeScene = ({ place, time }: MomentDetails["labels"]): string =>
-  [place && PLACES[place], time && TIMES[time]].filter(Boolean).join(", ");
-
 interface MomentFactsProps {
   moment: MomentDetails;
   reasons: readonly Reason[] | undefined;
@@ -33,7 +27,6 @@ const listFacts = ({ moment, reasons = [] }: MomentFactsProps): [string, string]
     height,
     isDateCorrected,
     kind,
-    labels,
     light,
     loudness,
     quality,
@@ -53,7 +46,6 @@ const listFacts = ({ moment, reasons = [] }: MomentFactsProps): [string, string]
       isDateCorrected ? "Taken (corrected)" : "Taken",
       capturedAt ? formatDate(capturedAt) : undefined,
     ],
-    ["Looks like", describeScene(labels) || undefined],
     ["Found by", describeReasons(reasons) || undefined],
   ];
   return facts.filter((fact): fact is [string, string] => fact[1] !== undefined);

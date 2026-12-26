@@ -4,6 +4,7 @@ import type { CommandEffect, CoreContext } from "./define-command";
 import { FACE_COMMANDS } from "./faces/face-commands";
 import { FILE_COMMANDS } from "./files/file-commands";
 import { INDEXING_COMMANDS } from "./indexing/indexing-commands";
+import { MARK_COMMANDS } from "./marks/mark-commands";
 import { MODEL_COMMANDS } from "./models/model-commands";
 import { MOMENT_COMMANDS } from "./moments/moment-commands";
 import { toProblem, type Problem } from "./problem";
@@ -16,6 +17,7 @@ const COMMANDS = {
   ...FACE_COMMANDS,
   ...FILE_COMMANDS,
   ...INDEXING_COMMANDS,
+  ...MARK_COMMANDS,
   ...MODEL_COMMANDS,
   ...MOMENT_COMMANDS,
   ...REEL_COMMANDS,

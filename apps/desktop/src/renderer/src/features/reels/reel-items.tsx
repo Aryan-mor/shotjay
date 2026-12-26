@@ -28,6 +28,11 @@ export const ReelItems = ({ reel: { id, items } }: { reel: CommandOutput<"reels.
       setPlaying(moment && { index, moment });
     }
   };
+  /** The user can have gone on in the meantime, so only the same moment is replaced. */
+  const refresh = async (momentId: MomentDetails["id"]): Promise<void> => {
+    const [moment] = await loadCommand("moments.read", { ids: [momentId] });
+    setPlaying((now) => (moment && now?.moment.id === momentId ? { ...now, moment } : now));
+  };
   const open = (index: number): void => {
     play(index).catch(showProblem);
   };
@@ -65,6 +70,11 @@ export const ReelItems = ({ reel: { id, items } }: { reel: CommandOutput<"reels.
       </ol>
       <MomentPlayer
         moment={playing?.moment}
+        onChange={() => {
+          if (playing) {
+            refresh(playing.moment.id).catch(showProblem);
+          }
+        }}
         onClose={() => {
           setPlaying(undefined);
         }}

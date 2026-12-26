@@ -31,6 +31,12 @@ describe("toMomentFilter", () => {
     expect(toMomentFilter({ from: "0002-05-01", to: "" })).toEqual({});
   });
 
+  it("keeps labels of the right group, and marks only when they are on", () => {
+    const address = { mood: "calm", onlyFavorites: true, shot: "wide" };
+    expect(toMomentFilter(address)).toEqual(address);
+    expect(toMomentFilter({ mood: "wide", onlyFavorites: false, onlyHidden: 1 })).toEqual({});
+  });
+
   it("takes a number for a text, because that is how an address gives it", () => {
     expect(toMomentFilter({ text: 189 })).toEqual({ text: "189" });
   });

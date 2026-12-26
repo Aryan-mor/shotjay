@@ -1,8 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import type { FolderSummary, SourceSummary } from "@/features/library/source-summary";
+import { GROUP_TEXTS, LABEL_TEXTS } from "@/features/marks/label-texts";
 import { SEARCH } from "@/sections";
 import type { CommandOutput } from "@packages/core/commands";
+import { LABELS } from "@packages/db/moments/labels";
 import { Input } from "@packages/ui/components/input";
 import {
   Select,
@@ -38,16 +40,30 @@ const QUALITIES: readonly Choice[] = [
   { change: { minQuality: 0.7 }, text: "Only good ones" },
 ];
 
+const MARKS: readonly Choice[] = [
+  { change: { onlyFavorites: undefined, onlyHidden: undefined }, text: "All moments" },
+  { change: { onlyFavorites: true, onlyHidden: undefined }, text: "Favorites" },
+  { change: { onlyFavorites: undefined, onlyHidden: true }, text: "Hidden ones" },
+];
+
+const MOODS: readonly Choice[] = [
+  { change: { mood: undefined }, text: "Any mood" },
+  ...LABELS.mood.map((mood) => ({ change: { mood }, text: LABEL_TEXTS[mood] })),
+];
+
+const SHOTS: readonly Choice[] = [
+  { change: { shot: undefined }, text: "Any shot size" },
+  ...LABELS.shot.map((shot) => ({ change: { shot }, text: LABEL_TEXTS[shot] })),
+];
+
 const PLACES: readonly Choice[] = [
   { change: { place: undefined }, text: "Indoors and outdoors" },
-  { change: { place: "indoor" }, text: "Indoors" },
-  { change: { place: "outdoor" }, text: "Outdoors" },
+  ...LABELS.place.map((place) => ({ change: { place }, text: LABEL_TEXTS[place] })),
 ];
 
 const TIMES: readonly Choice[] = [
   { change: { time: undefined }, text: "Day and night" },
-  { change: { time: "day" }, text: "By day" },
-  { change: { time: "night" }, text: "At night" },
+  ...LABELS.time.map((time) => ({ change: { time }, text: LABEL_TEXTS[time] })),
 ];
 
 const ORDERS: readonly Choice[] = [
@@ -156,9 +172,10 @@ interface FilterBarProps {
   filter: MomentFilter;
   names: CommandOutput<"people.names">;
   sources: readonly SourceSummary[];
+  used: CommandOutput<"moments.used-filters">;
 }
 
-export const FilterBar = ({ filter, names, sources }: FilterBarProps) => (
+export const FilterBar = ({ filter, names, sources, used }: FilterBarProps) => (
   <div className="flex flex-wrap gap-2">
     <FilterField choices={listPlaces(sources)} filter={filter} name="Folder" />
     {names.length > 0 ? (
@@ -166,8 +183,18 @@ export const FilterBar = ({ filter, names, sources }: FilterBarProps) => (
     ) : null}
     <FilterField choices={KINDS} filter={filter} name="Kind" />
     <FilterField choices={QUALITIES} filter={filter} name="Quality" />
-    <FilterField choices={PLACES} filter={filter} name="Place" />
-    <FilterField choices={TIMES} filter={filter} name="Time" />
+    {/* A filter that is on stays, so that it can be taken away. */}
+    {used.hasFavorites || used.hasHidden || filter.onlyFavorites || filter.onlyHidden ? (
+      <FilterField choices={MARKS} filter={filter} name="Marked" />
+    ) : null}
+    {used.groups.includes("mood") || filter.mood ? (
+      <FilterField choices={MOODS} filter={filter} name={GROUP_TEXTS.mood} />
+    ) : null}
+    {used.groups.includes("shot") || filter.shot ? (
+      <FilterField choices={SHOTS} filter={filter} name={GROUP_TEXTS.shot} />
+    ) : null}
+    <FilterField choices={PLACES} filter={filter} name={GROUP_TEXTS.place} />
+    <FilterField choices={TIMES} filter={filter} name={GROUP_TEXTS.time} />
     <DayField field="from" filter={filter} label="From" />
     <DayField field="to" filter={filter} label="To" />
     {isSearch(filter) ? null : <FilterField choices={ORDERS} filter={filter} name="Order" />}

@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import type { SourceSummary } from "@/features/library/source-summary";
 import { ModelCard, type ModelState } from "@/features/models/model-card";
 import { SEARCH_MODEL_TEXT } from "@/features/models/search-model-text";
-import { PlannedCard } from "@/features/planned/planned-card";
 import { PageHeader } from "@/layout/page-header";
 import { formatCount } from "@/lib/format";
 import { INDEXING, SEARCH } from "@/sections";
@@ -24,6 +23,7 @@ interface SearchPageProps {
   model: ModelState;
   names: CommandOutput<"people.names">;
   sources: readonly SourceSummary[];
+  used: CommandOutput<"moments.used-filters">;
 }
 
 const NothingFound = ({ sources }: Pick<SearchPageProps, "sources">) => {
@@ -51,7 +51,7 @@ const describeCount = (found: number | undefined, wasSearched: boolean): string 
   return wasSearched ? `The best ${formatCount(found, "moment")}` : formatCount(found, "moment");
 };
 
-export const SearchPage = ({ count, filter, model, names, sources }: SearchPageProps) => {
+export const SearchPage = ({ count, filter, model, names, sources, used }: SearchPageProps) => {
   const hasModel = model.status === "ready";
   usePreparedSearch(hasModel);
   const { found, reload } = useFoundMoments(filter, count.total, hasModel);
@@ -76,11 +76,11 @@ export const SearchPage = ({ count, filter, model, names, sources }: SearchPageP
         names={names}
       />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <FilterBar filter={filter} names={names} sources={sources} />
+        <FilterBar filter={filter} names={names} sources={sources} used={used} />
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
           {isOld ? (
             <Button onClick={reload} size="sm" variant="outline">
-              Show what is new
+              Update the list
             </Button>
           ) : null}
           <span aria-live="polite">{describeCount(size, wasSearched)}</span>
@@ -96,9 +96,6 @@ export const SearchPage = ({ count, filter, model, names, sources }: SearchPageP
       </div>
       {found && found.ids.length > 0 ? <MomentGrid found={found} key={found.key} /> : null}
       {size === 0 ? <NothingFound sources={sources} /> : null}
-      <div className="mt-8">
-        <PlannedCard plans={SEARCH.plans} title="Not built yet. This page will also let you:" />
-      </div>
     </PictureDrop>
   );
 };

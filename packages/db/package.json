@@ -16,6 +16,7 @@
     "./files/*": "./src/files/*.ts",
     "./jobs/*": "./src/jobs/*.ts",
     "./library/*": "./src/library/*.ts",
+    "./marks/*": "./src/marks/*.ts",
     "./moments/*": "./src/moments/*.ts",
     "./speech/*": "./src/speech/*.ts",
     "./sources/*": "./src/sources/*.ts",

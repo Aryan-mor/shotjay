@@ -65,14 +65,15 @@ const indexingRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: async () => {
-    const [failures, faceModel, model, speechModel, sources] = await Promise.all([
+    const [failures, faceModel, lostMarks, model, speechModel, sources] = await Promise.all([
       loadCommand("indexing.failures", {}),
       loadCommand("model.state", { model: "faces" }),
+      loadCommand("marks.lost", {}),
       loadCommand("model.state", { model: "search" }),
       loadCommand("model.state", { model: "speech" }),
       loadCommand("sources.list", {}),
     ]);
-    return { faceModel, failures, model, sources, speechModel };
+    return { faceModel, failures, lostMarks, model, sources, speechModel };
   },
   path: "/indexing",
 });
@@ -104,26 +105,45 @@ const searchRoute = createRoute({
   // The order matters: each of these takes its type from the one before.
   // The text is left out, because typing changes nothing here.
   loaderDeps: ({
-    search: { folder, from, kind, minQuality, people, place, sourceId, time, to },
+    search: {
+      folder,
+      from,
+      kind,
+      minQuality,
+      mood,
+      onlyFavorites,
+      onlyHidden,
+      people,
+      place,
+      shot,
+      sourceId,
+      time,
+      to,
+    },
   }) => ({
     folder,
     from,
     kind,
     minQuality,
+    mood,
+    onlyFavorites,
+    onlyHidden,
     people,
     place,
+    shot,
     sourceId,
     time,
     to,
   }),
   loader: async ({ deps }) => {
-    const [count, model, names, sources] = await Promise.all([
+    const [count, model, names, sources, used] = await Promise.all([
       loadCommand("moments.count", deps),
       loadCommand("model.state", { model: "search" }),
       loadCommand("people.names", {}),
       loadCommand("sources.list", {}),
+      loadCommand("moments.used-filters", {}),
     ]);
-    return { count, model, names, sources };
+    return { count, model, names, sources, used };
   },
   staleTime: UNTIL_CHANGED,
 });

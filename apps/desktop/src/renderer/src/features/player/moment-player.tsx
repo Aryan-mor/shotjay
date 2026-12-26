@@ -1,6 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Images } from "lucide-react";
 import type { KeyboardEvent } from "react";
+import { FavoriteButton } from "@/features/marks/favorite-button";
+import { HideMenu } from "@/features/marks/hide-menu";
+import { LabelMenus } from "@/features/marks/label-menus";
 import type { MomentDetails, Reason } from "@/features/moments/use-moments";
 import { AddToReel } from "@/features/reels/add-to-reel";
 import { SEARCH } from "@/sections";
@@ -18,6 +21,8 @@ import { MomentView } from "./moment-view";
 interface MomentPlayerProps {
   /** Undefined when nothing is open. */
   moment: MomentDetails | undefined;
+  /** The user said something about a moment of this file. */
+  onChange: (fileId: MomentDetails["fileId"]) => void;
   onClose: () => void;
   /** Undefined at the end of the list. */
   onNext: (() => void) | undefined;
@@ -46,6 +51,7 @@ const SimilarButton = ({ id }: Pick<MomentDetails, "id">) => {
 
 export const MomentPlayer = ({
   moment,
+  onChange,
   onClose,
   onNext,
   onPrevious,
@@ -54,9 +60,9 @@ export const MomentPlayer = ({
 }: MomentPlayerProps) => {
   const onKeyDown = (event: KeyboardEvent): void => {
     const step = { ArrowLeft: onPrevious, ArrowRight: onNext }[event.key];
-    // In a text field the arrows move inside the text.
-    const isTyping = (event.target as HTMLElement).closest("input, select") !== null;
-    if (step && !isTyping) {
+    // In a text field or an open menu the arrows have their own use.
+    const isUsed = (event.target as HTMLElement).closest("input, select, [role=menu]") !== null;
+    if (step && !isUsed) {
       event.preventDefault();
       step();
     }
@@ -83,14 +89,17 @@ export const MomentPlayer = ({
           {/* The start is in the key, because two items of a reel can share one moment. */}
           <MomentView key={`${moment.id}-${saidAt}`} moment={moment} startAt={saidAt} />
           <MomentFacts moment={moment} reasons={reasons} />
+          <LabelMenus moment={moment} onChange={onChange} />
           <div className="flex justify-between" dir="ltr">
             <Button disabled={!onPrevious} onClick={onPrevious} size="sm" variant="outline">
               <ChevronLeft />
               Previous
             </Button>
             <div className="flex gap-2">
+              <FavoriteButton moment={moment} onChange={onChange} />
               <AddToReel momentId={moment.id} />
               {moment.isSearchable ? <SimilarButton id={moment.id} /> : null}
+              <HideMenu moment={moment} onChange={onChange} />
             </div>
             <Button disabled={!onNext} onClick={onNext} size="sm" variant="outline">
               Next

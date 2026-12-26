@@ -1,4 +1,17 @@
-import { and, countDistinct, eq, exists, gt, inArray, isNull, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  countDistinct,
+  desc,
+  eq,
+  exists,
+  gt,
+  inArray,
+  isNull,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { correctedDate, isDateCorrected } from "../cameras/corrected-date";
 import { countWhere } from "../count-where";
@@ -6,12 +19,19 @@ import type { Connection } from "../database";
 import type { PersonId } from "../faces/face-schema";
 import { faces } from "../faces/table";
 import { effectiveProfile, ofFileFolder } from "../files/effective-profile";
-import type { FileId, MediaKind, Milliseconds } from "../files/file-schema";
+import {
+  millisecondsSchema,
+  type FileId,
+  type MediaKind,
+  type Milliseconds,
+} from "../files/file-schema";
 import { files } from "../files/table";
+import { applyMarks } from "../marks/query";
 import type { SourceId } from "../sources/source-id";
 import { folderColors, sources } from "../sources/table";
+import { effectiveLabel, strongestFirst } from "./effective-label";
 import { labelsSchema, type Labels } from "./label-schema";
-import { LABEL_GROUPS } from "./labels";
+import { LABEL_GROUPS, NO_LABEL, type LabelGroup, type LabelSource } from "./labels";
 import { momentIdSchema, type MomentId, type PictureSet, type Scores } from "./moment-schema";
 import { frames, labels, moments, type Moment } from "./table";
 
@@ -24,7 +44,7 @@ export interface NewMoment {
   start: Milliseconds;
 }
 
-/** Puts the result of a new split in the place of the old one. */
+/** Puts the result of a new split in the place of the old one, and keeps what the user said. */
 export const replaceMoments = (
   db: Connection,
   fileId: FileId,
@@ -41,6 +61,7 @@ export const replaceMoments = (
       .values(pictures.map((at) => ({ at, momentId: id })))
       .run();
   }
+  applyMarks(db, fileId);
 };
 
 export const listFileMoments = (db: Connection, fileId: FileId): Moment[] =>
@@ -52,6 +73,20 @@ export const saveScores = (db: Connection, id: MomentId, scores: Scores): void =
 
 export const findMoment = (db: Connection, id: MomentId): Moment | undefined =>
   db.select().from(moments).where(eq(moments.id, id)).get();
+
+/** From the start of the file to the end of its last moment. */
+export const findFileStretch = (
+  db: Connection,
+  fileId: FileId,
+): Pick<Moment, "end" | "start"> | undefined => {
+  const last = db
+    .select({ end: moments.end })
+    .from(moments)
+    .where(eq(moments.fileId, fileId))
+    .orderBy(desc(moments.end))
+    .get();
+  return last && { end: last.end, start: millisecondsSchema.parse(0) };
+};
 
 /** The folders with pictures of a file that are in use. */
 export const listPictureSets = (db: Connection, fileId: FileId): PictureSet[] =>
@@ -72,6 +107,9 @@ export interface MomentFilter extends Labels {
   kind?: MediaKind | undefined;
   /** Leaves out moments that were measured and are worse. */
   minQuality?: number | undefined;
+  onlyFavorites?: boolean | undefined;
+  /** Only the hidden ones. Without it, they are left out. */
+  onlyHidden?: boolean | undefined;
   /** All of them are in the moment. */
   people?: readonly PersonId[] | undefined;
   sourceId?: SourceId | undefined;
@@ -85,16 +123,8 @@ const isInFolder = (folder: string) =>
     sql`substr(${files.folder}, 1, ${folder.length + 1}) = ${`${folder}/`}`,
   );
 
-const hasLabels = (db: Connection, wanted: Labels) =>
-  LABEL_GROUPS.map((group) => {
-    const value = wanted[group];
-    const label = and(
-      eq(labels.momentId, moments.id),
-      eq(labels.group, group),
-      value && eq(labels.value, value),
-    );
-    return value && exists(db.select({ value: labels.value }).from(labels).where(label));
-  });
+const hasLabels = (wanted: Labels) =>
+  LABEL_GROUPS.map((group) => wanted[group] && eq(effectiveLabel(group), wanted[group]));
 
 const hasPeople = (db: Connection, wanted: readonly PersonId[]) =>
   wanted.map((person) =>
@@ -120,11 +150,24 @@ const startOfDay = (day: string, daysLater = 0): number => {
 
 const fits = (
   db: Connection,
-  { folder, from, kind, minQuality, people = [], sourceId, to, ...wanted }: MomentFilter,
+  {
+    folder,
+    from,
+    kind,
+    minQuality,
+    onlyFavorites,
+    onlyHidden = false,
+    people = [],
+    sourceId,
+    to,
+    ...wanted
+  }: MomentFilter,
 ) =>
   and(
+    eq(moments.isHidden, onlyHidden),
+    onlyFavorites ? eq(moments.isFavorite, true) : undefined,
     ...hasPeople(db, people),
-    ...hasLabels(db, wanted),
+    ...hasLabels(wanted),
     sourceId && eq(files.sourceId, sourceId),
     folder ? isInFolder(folder) : undefined,
     kind && eq(files.kind, kind),
@@ -199,6 +242,54 @@ export const countMoments = (db: Connection, filter: MomentFilter) => {
   return { ...counted, undated: countUndated(db, filter) };
 };
 
+/** What at least one moment has, to offer only filters that can find something. */
+export const findUsedFilters = (db: Connection) => {
+  const isUsed = (column: (typeof moments)["isFavorite" | "isHidden"]): boolean =>
+    db.select({ id: moments.id }).from(moments).where(eq(column, true)).limit(1).get() !==
+    undefined;
+  return {
+    groups: db
+      .selectDistinct({ group: labels.group })
+      .from(labels)
+      .where(ne(labels.value, NO_LABEL))
+      .all()
+      .map(({ group }) => group),
+    hasFavorites: isUsed(moments.isFavorite),
+    hasHidden: isUsed(moments.isHidden),
+  };
+};
+
+/** The labels that count for each moment, and who said so. */
+const readLabels = (db: Connection, ids: readonly MomentId[]) => {
+  const found = db
+    .select()
+    .from(labels)
+    .where(inArray(labels.momentId, [...ids]))
+    .orderBy(asc(strongestFirst))
+    .all();
+  const byMoment = Map.groupBy(found, ({ momentId }) => momentId);
+  return (id: MomentId) => {
+    const own = byMoment.get(id) ?? [];
+    const strongest = LABEL_GROUPS.flatMap(
+      (group) => own.find((label) => label.group === group) ?? [],
+    );
+    /** A group with a source and without a label: somebody said that no label fits. */
+    const labelSources: Partial<Record<LabelGroup, LabelSource>> = Object.fromEntries(
+      strongest.map(({ group, source }) => [group, source]),
+    );
+    return {
+      labels: labelsSchema.parse(
+        Object.fromEntries(
+          strongest
+            .filter(({ value }) => value !== NO_LABEL)
+            .map(({ group, value }) => [group, value]),
+        ),
+      ),
+      labelSources,
+    };
+  };
+};
+
 export const readMoments = (db: Connection, ids: readonly MomentId[]) => {
   const pictures = db
     .select({
@@ -210,17 +301,7 @@ export const readMoments = (db: Connection, ids: readonly MomentId[]) => {
     .where(inArray(frames.momentId, [...ids]))
     .orderBy(frames.at)
     .all();
-  const found = db
-    .select()
-    .from(labels)
-    .where(inArray(labels.momentId, [...ids]))
-    .all();
-  const labelsOf = (id: MomentId): Labels =>
-    labelsSchema.parse(
-      Object.fromEntries(
-        found.filter(({ momentId }) => momentId === id).map(({ group, value }) => [group, value]),
-      ),
-    );
+  const labelsOf = readLabels(db, ids);
   return db
     .select({
       bestEnd: moments.bestEnd,
@@ -234,6 +315,8 @@ export const readMoments = (db: Connection, ids: readonly MomentId[]) => {
       height: files.height,
       id: moments.id,
       isDateCorrected,
+      isFavorite: moments.isFavorite,
+      isHidden: moments.isHidden,
       kind: files.kind,
       light: moments.light,
       loudness: moments.loudness,
@@ -259,7 +342,7 @@ export const readMoments = (db: Connection, ids: readonly MomentId[]) => {
         ...moment,
         /** Others that look like it can be found. */
         isSearchable: own.some(({ hasVector }) => hasVector),
-        labels: labelsOf(moment.id),
+        ...labelsOf(moment.id),
         pictures: own.map(({ at }) => at),
       };
     });

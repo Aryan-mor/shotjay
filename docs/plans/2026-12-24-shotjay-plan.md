@@ -174,12 +174,15 @@ What it changes, all still open:
 
 **Done when:** an agent builds a 20-shot reel through MCP without opening a raw file, cannot use a command that is only for people, and the exported timeline opens in at least one free editor.
 
-## Phase 7: AI labels
+## Phase 7: marks and AI labels
 
-- `packages/labeler`: the services of the design through the AI SDK, starting from `packages/voice` of StoryPilot. Keys in encrypted storage, a test with one picture, cost estimate, limit, answers checked against a schema.
-- A comparison on about 100 moments, with at least one model on the computer and two services, decides which models the app suggests.
+Planned in detail in [Phase 7: marks and AI labels](2026-12-26-phase-7-ai-labels.md). Part 7a, the user's marks, is built. The rest is not.
+
+- The user's own marks first: favorite, hide and correct a label. No later run changes them.
+- A test on about 100 moments decides which model, which picture size and which labels are good enough.
+- `packages/labeler`: a model on the computer first, then the online services of the design through the AI SDK, starting from `packages/services` of StoryPilot. Keys in encrypted storage, a test with one moment, cost estimate, limit, answers checked against a schema.
 - The mood search is tested again with these labels, because the local model was only fair at joy.
-- Asked for by the owner on 2026-12-26: keys for every major provider through its own protocol, and the AI command line tools installed on the computer. How each tool takes a picture, and how to run it without access to files, is checked first.
+- Asked for by the owner on 2026-12-26: keys for every major provider through its own protocol, and the AI command line tools installed on the computer. The tools come last, because the rules of Claude Code do not allow an app to use the sign-in of a user, and the others are not checked yet.
 
 **Done when:** a model on the computer and one online service both label the test moments, labels of the user are untouched, the cost stays within 20 % of the estimate, and nothing is sent while the switch is off.
 
