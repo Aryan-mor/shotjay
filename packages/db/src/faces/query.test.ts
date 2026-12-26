@@ -7,8 +7,15 @@ import { fileIdSchema, millisecondsSchema } from "../files/file-schema";
 import { insertFiles } from "../files/query";
 import { insertSource } from "../sources/query";
 import { FACE_VECTOR_BYTES, faceIdSchema, faceVectorSchema, type PersonId } from "./face-schema";
-import { saveMark } from "./marks";
-import { assignFaces, createPerson, listFileFaces, replaceFaces, savePerson } from "./query";
+import { listMarks, saveMark } from "./marks";
+import {
+  assignFaces,
+  createPerson,
+  listFileFaces,
+  removeRejections,
+  replaceFaces,
+  savePerson,
+} from "./query";
 
 const MIGRATIONS = path.resolve(import.meta.dirname, "../../migrations");
 const ID = fileIdSchema.parse("0b9f4d5e-3c1a-4c57-9f0e-2d7b8a6c5e41");
@@ -59,6 +66,17 @@ const peopleAt = () =>
   listFileFaces(db, ID)
     .toSorted((one, other) => one.at - other.at)
     .map(({ personId }) => personId);
+
+describe("removeRejections", () => {
+  it("keeps what was said about another face that was in the same place", () => {
+    const ann = named("Ann", 5500, 2);
+    const other = face(5000, 1);
+    replaceFaces(db, ID, [...listFileFaces(db, ID), other], isAlike);
+    saveMark(db, { ...other, fileId: ID }, ann, false);
+    removeRejections(db, [ann]);
+    expect(listMarks(db)).toHaveLength(1);
+  });
+});
 
 describe("replaceFaces", () => {
   it("does not hand a name over to another face across a cut", () => {

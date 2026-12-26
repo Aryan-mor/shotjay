@@ -153,6 +153,33 @@ export const findFaces = (db: Connection, ids: readonly FaceId[]): FaceRow[] =>
 export const listPersonFaces = (db: Connection, id: PersonId): FaceRow[] =>
   db.select().from(faces).where(eq(faces.personId, id)).orderBy(faces.fileId, faces.at).all();
 
+/**
+ * A join says that the faces of these people are one person, so nothing said before stays against
+ * it. A mark is about the face nearest to it in time, so one about another face stays.
+ */
+export const removeRejections = (db: Connection, personIds: readonly PersonId[]): void => {
+  const rejections = listMarks(db).filter(
+    ({ isPerson, personId }) => !isPerson && personIds.includes(personId),
+  );
+  for (const mark of rejections) {
+    const about = listFileFaces(db, mark.fileId).filter((face) => isMarkOf(mark, face));
+    const [nearest] = nearestFirst(about, mark.at);
+    if (nearest?.personId && personIds.includes(nearest.personId)) {
+      db.delete(faceMarks)
+        .where(
+          and(
+            eq(faceMarks.fileId, mark.fileId),
+            eq(faceMarks.at, mark.at),
+            eq(faceMarks.x, mark.x),
+            eq(faceMarks.y, mark.y),
+            eq(faceMarks.personId, mark.personId),
+          ),
+        )
+        .run();
+    }
+  }
+};
+
 /** Moves everything of one person to another, and removes the empty one. */
 export const mergePeople = (db: Connection, from: PersonId, into: PersonId): void => {
   db.update(faces).set({ personId: into }).where(eq(faces.personId, from)).run();

@@ -20,6 +20,7 @@ import {
   listPersonFaces,
   mergePeople,
   removeEmptyPeople,
+  removeRejections,
   savePerson,
 } from "@packages/db/faces/query";
 import { millisecondsSchema } from "@packages/db/files/file-schema";
@@ -166,8 +167,10 @@ export const FACE_COMMANDS = {
       const sources = from.filter((id) => id !== into).map((id) => getPerson(context, id));
       const { db, faceGroups, faceHistory } = context;
       const faces = sources.flatMap(({ id }) => listPersonFaces(db, id).map((face) => face.id));
-      faceHistory.remember(db, faces, [...sources.map(({ id }) => id), into]);
+      const joined = [...sources.map(({ id }) => id), into];
+      faceHistory.remember(db, faces, joined);
       db.transaction((tx) => {
+        removeRejections(tx, joined);
         const name = target.name || (sources.find((source) => source.name)?.name ?? "");
         savePerson(tx, into, { name });
         for (const { id } of sources) {

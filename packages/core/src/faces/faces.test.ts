@@ -104,6 +104,29 @@ describe("people", () => {
     expect(await counts()).toEqual([1, 2]);
   });
 
+  it("stay together after a join that takes back what was said against it", async () => {
+    const [ann, bob] = await people();
+    const id = ann?.id ?? "";
+    await library.run("people.rename", { id, name: "Ann" });
+    const { faces } = await library.run("people.read", { id });
+    await library.run("people.split", { faceIds: [faces[0]?.id ?? ""] });
+    const [, ...others] = await people();
+    await library.run("people.apart", { into: id, one: bob?.id ?? "" });
+    await library.run("people.join", { from: others.map((other) => other.id), into: id });
+
+    for (const photo of PHOTOS) {
+      await appendFile(path.join(library.footage, photo), "changed");
+    }
+    const [source] = await library.run("sources.list", {});
+    await library.run("sources.scan", { id: source?.id ?? "" });
+    await library.settle();
+
+    await vi.waitFor(async () => {
+      expect((await search("ann")).found).toHaveLength(3);
+    });
+    expect(await counts()).toEqual([3]);
+  });
+
   it("leave a typed name alone when pictures are not searched", async () => {
     const [ann] = await people();
     await library.run("people.rename", { id: ann?.id ?? "", name: "Ann" });
