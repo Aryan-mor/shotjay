@@ -37,7 +37,10 @@ beforeEach(async () => {
       void vi
         .waitFor(
           () => {
-            expect(statSync(part).size).toBe(CUT);
+            // A user who stops closes the connection, and then the part may never get this long.
+            if (!request.socket.destroyed) {
+              expect(statSync(part).size).toBe(CUT);
+            }
           },
           { timeout: 4000 },
         )
