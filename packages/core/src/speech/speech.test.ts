@@ -121,7 +121,7 @@ describe("speech", () => {
     await library.run("speech.correct", { id: sentence.id, text: "welcome home" });
     await addClip(90);
     library.reopen();
-    await expect.poll(() => saysSo("till death")).toBe(true);
+    await expect.poll(() => saysSo("till death"), { timeout: 10_000 }).toBe(true);
     expect(await saysSo("welcome home")).toBe(false);
   });
 

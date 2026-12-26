@@ -2,8 +2,13 @@ import { existsSync } from "node:fs";
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { personIdSchema } from "@packages/db/faces/face-schema";
+import { listPersonFaces } from "@packages/db/faces/query";
+import { fileIdSchema } from "@packages/db/files/file-schema";
 import { makePhoto } from "@packages/media/test-media";
+import { createFaceFollower } from "../films/faces-in-shot";
 import { FIND_FACES } from "../indexing/tasks";
+import { filmTrackFolder } from "../library/library-paths";
 import { createTestLibrary, type TestLibrary } from "../test-library";
 
 let library: TestLibrary;
@@ -183,6 +188,23 @@ describe("people", () => {
     release();
     await deleting;
     expect(existsSync(pictures)).toBe(false);
+  });
+
+  it("are not saved for a film that is made while all face data is deleted", async () => {
+    const [ann] = await people();
+    await library.run("people.rename", { id: ann?.id ?? "", name: "Ann" });
+    const { db, folder, models, worker } = library.context();
+    let asked = false;
+    const ask: typeof worker.ask = async (task) => {
+      asked = true;
+      await library.run("people.delete-all", {});
+      return task.output.parse([]);
+    };
+    const follow = createFaceFollower({ db, folder, models, worker: { ...worker, ask } });
+    const [face] = listPersonFaces(db, personIdSchema.parse(ann?.id));
+    await follow({ fileId: fileIdSchema.parse(face?.fileId), seconds: 0, start: 0 });
+    expect(asked).toBe(true);
+    expect(existsSync(filmTrackFolder(folder))).toBe(false);
   });
 
   it("are not saved by a search that ends after all face data was deleted", async () => {

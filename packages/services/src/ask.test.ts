@@ -78,6 +78,12 @@ test("shortens the answer to what the budget allows, and stops before it is too 
   expect(sent).toHaveLength(1);
 });
 
+test("asks nothing when a large service has no known price", async () => {
+  const sent = fakeServices(() => chatAnswer("Hello"));
+  await expect(askModel(ask({ model: "new/model" }))).rejects.toThrow("not known");
+  expect(sent).toEqual([]);
+});
+
 test("does not know the price of an own service, and asks its address", async () => {
   const sent = fakeServices(() => chatAnswer("Hello"));
   const own = service({ key: "", kind: "custom", url: "http://127.0.0.1:9/v1" });

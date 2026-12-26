@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import type { PersonId } from "@packages/db/faces/face-schema";
@@ -55,9 +55,12 @@ export const createFaceFollower = ({ db, folder, models, worker }: Context) => {
   const people = listNamedPeople(db).map(({ id }) => ({ faces: bestFaces(db, id), id }));
   const known = people.map(({ faces, id }) => [id, faces.map((face) => face.id)]);
 
+  /** The user can delete all face data at any time, also while a film is made. */
+  const areDeleted = (): boolean => listNamedPeople(db).length === 0;
+
   return async ({ fileId, seconds, start }: Stretch): Promise<FaceSample[]> => {
     const file = findFileWithProfile(db, fileId);
-    if (!file || people.length === 0 || models.faces.state().status !== "ready") {
+    if (!file || people.length === 0 || areDeleted() || models.faces.state().status !== "ready") {
       return [];
     }
     const { fingerprint } = file;
@@ -82,6 +85,10 @@ export const createFaceFollower = ({ db, folder, models, worker }: Context) => {
     );
     await mkdir(tracks, { recursive: true });
     await writeFile(saved, JSON.stringify(samples));
+    if (areDeleted()) {
+      await rm(tracks, { force: true, maxRetries: 3, recursive: true });
+      return [];
+    }
     return samples;
   };
 };

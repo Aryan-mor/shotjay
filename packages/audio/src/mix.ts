@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { streamTool, toolInput } from "@packages/media/run-tool";
 import { makeEffect, MIX_RATE, type Sound } from "./effects";
@@ -143,19 +143,21 @@ const master = async (raw: string, target: string, work: string): Promise<Loudne
   const first = await measureLoudness(raw, work);
   let gain = first.loudness > SILENT ? TARGET_LOUDNESS - first.loudness : 0;
   let result = first;
+  const unfinished = path.join(work, "finished.wav");
   // The limiter takes some loudness away, so the second round gives that back.
   for (let round = 0; round < 2; round += 1) {
     const limiter = `aresample=${MIX_RATE * FINER},alimiter=limit=${MOST_PEAK}:attack=4:release=80:level=false:latency=1,aresample=${MIX_RATE}`;
     await quietly(
       [
         ...["-i", toolInput(raw), "-af", `volume=${gain.toFixed(2)}dB,${limiter}`],
-        ...["-c:a", "pcm_s24le", "-y", toolInput(target)],
+        ...["-c:a", "pcm_s24le", "-y", toolInput(unfinished)],
       ],
       work,
     );
-    result = await measureLoudness(target, work);
+    result = await measureLoudness(unfinished, work);
     gain += result.loudness > SILENT ? TARGET_LOUDNESS - result.loudness : 0;
   }
+  await rename(unfinished, target);
   return result;
 };
 

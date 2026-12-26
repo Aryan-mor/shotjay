@@ -105,10 +105,11 @@ export const finishFilm = async (
     const outputs = outputsOf(parts.film, finish, temporary);
     work.step("Making the film");
     const notes = await renderFilm(context, parts, { outputs, plan, size: "final" }, work);
-    const files: string[] = [];
+    const exports = new Set(parts.film.exports);
     for (const { name, target } of outputs) {
-      files.push(await copyExport(exportFolder(folder), name, "mp4", target));
+      work.check();
+      exports.add(await copyExport(exportFolder(folder), name, "mp4", target));
+      updateFilm(db, id, { exports: [...exports], notes });
     }
-    updateFilm(db, id, { exports: [...new Set([...parts.film.exports, ...files])], notes });
   });
 };

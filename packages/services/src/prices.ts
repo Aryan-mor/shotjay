@@ -60,7 +60,8 @@ const nameInList = ({ kind }: Service, model: string): string =>
 
 /**
  * OpenRouter shows the prices of all large services to everybody, and they are the same there.
- * Undefined when it does not know the model.
+ * Undefined for what only the user can know the price of. Throws when a large service has no known
+ * price, because then the limit of the user would not hold.
  */
 export const priceOf = async (service: Service, model: string): Promise<Price | undefined> => {
   if (isLocalKind(service.kind)) {
@@ -69,9 +70,14 @@ export const priceOf = async (service: Service, model: string): Promise<Price | 
   if (service.kind === "command" || service.kind === "custom") {
     return undefined;
   }
-  try {
-    return (await currentList()).get(nameInList(service, model));
-  } catch {
-    return undefined;
+  const list = await currentList().catch((cause: unknown) => {
+    throw new Error("The prices could not be read, so your limit cannot be kept. Try again.", {
+      cause,
+    });
+  });
+  const price = list.get(nameInList(service, model));
+  if (!price) {
+    throw new Error(`The price of ${model} is not known, so your limit cannot be kept.`);
   }
+  return price;
 };

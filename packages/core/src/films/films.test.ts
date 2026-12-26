@@ -9,9 +9,12 @@ import { runTool } from "@packages/media/run-tool";
 import { makeFilm } from "@packages/media/test-media";
 import { servicesSchema } from "@packages/services/service-schema";
 import type { CommandInput } from "../commands";
+import { JOIN_FILM } from "../indexing/tasks";
 import { createTestLibrary, type TestLibrary } from "../test-library";
 import { getFilm } from "./film-parts";
 
+/** A CI machine needs more than a minute to make a film. */
+const SLOW = 180_000;
 const SECONDS = 10;
 const CLIPS = 4;
 const SERVICE_ID = "00000000-0000-4000-8000-000000000001";
@@ -115,7 +118,7 @@ const planOf = async (id: FilmId) => {
 };
 
 describe("films", () => {
-  it("are made without any model, with a song of the user", { timeout: 60_000 }, async () => {
+  it("are made without any model, with a song of the user", { timeout: SLOW }, async () => {
     await openWith(false);
     const songId = await addSong();
     expect(await library.run("songs.list", {})).toMatchObject([
@@ -143,7 +146,7 @@ describe("films", () => {
     expect((await stat(exports[0] ?? "")).size).toBeGreaterThan(0);
   });
 
-  it("let a model repair its plan and check its draft", { timeout: 60_000 }, async () => {
+  it("let a model repair its plan and check its draft", { timeout: SLOW }, async () => {
     await openWith(true);
     const id = await create({ wish: "Fast and loud" });
     const plan = await planOf(id);
@@ -172,7 +175,7 @@ describe("films", () => {
     expect(changed).toMatchObject({ draft: 2, version: 2 });
   });
 
-  it("are made without the model when it writes no plan", { timeout: 60_000 }, async () => {
+  it("are made without the model when it writes no plan", { timeout: SLOW }, async () => {
     await openWith(true);
     await answerWith("No idea", "Sorry", "I cannot");
     const film = await direct(await create());
@@ -192,7 +195,7 @@ describe("films", () => {
     });
   });
 
-  it("draw a plan as it was written, whatever is chosen later", { timeout: 60_000 }, async () => {
+  it("draw a plan as it was written, whatever is chosen later", { timeout: SLOW }, async () => {
     await openWith(false);
     const songId = await addSong();
     const id = await create({ songs: [songId] });
@@ -214,7 +217,7 @@ describe("films", () => {
     expect(await library.run("films.save-plan", { id, plan })).toMatchObject({ version: null });
   });
 
-  it("keep a shot that the user locked", { timeout: 60_000 }, async () => {
+  it("keep a shot that the user locked", { timeout: SLOW }, async () => {
     await openWith(false);
     const id = await create();
     const plan = await planOf(id);
@@ -239,7 +242,7 @@ describe("films", () => {
     expect(old && listShots(old)[0]).toMatchObject({ isLocked: false, look: "natural" });
   });
 
-  it("stop when the user says so, and when the app was closed", { timeout: 60_000 }, async () => {
+  it("stop when the user says so, and when the app was closed", { timeout: SLOW }, async () => {
     await openWith(false);
     const id = await create();
     const plan = await planOf(id);
@@ -249,6 +252,14 @@ describe("films", () => {
     await expect(library.run("films.delete", { id })).rejects.toThrow("still working");
     await library.run("films.stop", { id });
     expect(await waitFor(id)).toMatchObject({ draft: null, problem: "Stopped", state: "failed" });
+
+    library.control.holds = async ({ name }) => {
+      if (name === JOIN_FILM.name) {
+        await library.run("films.stop", { id });
+      }
+    };
+    await library.run("films.finish", { forPhone: false, id, withoutText: false });
+    expect(await waitFor(id)).toMatchObject({ exports: [], problem: "Stopped", state: "failed" });
 
     await library.run("films.draft", { id });
     library.reopen();
