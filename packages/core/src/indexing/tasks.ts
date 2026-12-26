@@ -10,6 +10,7 @@ import { fileDetailsSchema } from "@packages/media/identify/file-details";
 import { measureInputSchema, measureSchema } from "@packages/media/measure/measure-schema";
 import { clipSchema } from "@packages/media/picture/clip";
 import { previewInputSchema } from "@packages/media/preview/preview-schema";
+import { joinInputSchema, shotInputSchema } from "@packages/media/render/render-schema";
 import { splitFoldersSchema, splitSchema } from "@packages/media/split/split-schema";
 
 /** Work that the indexer process does. It reads files and answers, and never touches the database. */
@@ -81,6 +82,18 @@ export const MEASURE = defineTask({
 export const PREVIEW = defineTask({
   input: previewInputSchema,
   name: "preview",
+  output: z.void(),
+});
+
+export const RENDER_SHOT = defineTask({
+  input: shotInputSchema,
+  name: "render-shot",
+  output: z.void(),
+});
+
+export const JOIN_SHOTS = defineTask({
+  input: joinInputSchema,
+  name: "join-shots",
   output: z.void(),
 });
 

@@ -25,6 +25,8 @@ Faces and names stay in the folder of your library, and you can delete all of th
 You can collect moments in a reel, put them in order, choose the seconds of each, and export the list
 as OpenTimelineIO, CSV or JSON into the `exports` folder of the library. The timeline opens in Kdenlive.
 Other editors have not been tried.
+Shotjay can also make an MP4 of a reel itself: the shots one after another in 1920×1080, with their own
+sound and corrected colors, without music or transitions.
 
 Your own agent, such as Claude Code, can search the library and build reels through
 [MCP](https://modelcontextprotocol.io). This is off until you turn it on in Settings, works only on this

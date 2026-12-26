@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const LONGEST_FILE_NAME = 80;
@@ -21,19 +22,19 @@ export const safeFileName = (name: string): string => {
 const isTaken = (error: unknown): boolean =>
   error instanceof Error && "code" in error && error.code === "EEXIST";
 
-/** Writes a new file and never replaces one: "name.csv", then "name 2.csv". */
-export const writeExport = async (
+/** Makes a new file and never replaces one: "name.csv", then "name 2.csv". */
+const addExport = async (
   folder: string,
   name: string,
   ending: string,
-  content: string,
+  put: (file: string) => Promise<void>,
 ): Promise<string> => {
   await mkdir(folder, { recursive: true });
   for (let number = 1; ; number += 1) {
     const suffix = number === 1 ? "" : ` ${number}`;
     const file = path.join(folder, `${safeFileName(name)}${suffix}.${ending}`);
     try {
-      await writeFile(file, content, { flag: "wx" });
+      await put(file);
       return file;
     } catch (error) {
       if (!isTaken(error)) {
@@ -42,3 +43,19 @@ export const writeExport = async (
     }
   }
 };
+
+export const writeExport = (
+  folder: string,
+  name: string,
+  ending: string,
+  content: string,
+): Promise<string> =>
+  addExport(folder, name, ending, (file) => writeFile(file, content, { flag: "wx" }));
+
+export const copyExport = (
+  folder: string,
+  name: string,
+  ending: string,
+  source: string,
+): Promise<string> =>
+  addExport(folder, name, ending, (file) => copyFile(source, file, constants.COPYFILE_EXCL));

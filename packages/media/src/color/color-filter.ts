@@ -9,6 +9,9 @@ const INPUT: Record<ColorProfile, string> = {
   "s-log3": "in_range=full:in_color_matrix=bt709",
 };
 
+/** Back to the range that video players expect. */
+export const VIDEO_RANGE = "scale=out_range=limited:out_color_matrix=bt709,format=yuv420p";
+
 interface FilterParts {
   profile: ColorProfile;
   /** For ffmpeg: width and height, such as `480:-2`. */

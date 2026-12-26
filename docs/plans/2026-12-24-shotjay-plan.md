@@ -168,6 +168,8 @@ What it changes, all still open:
 - Kdenlive makes the project as fast as the fastest clip, here 100 frames a second.
 - Of the cut points in Kdenlive only the first was compared with the footage, and it was right. By its code, Kdenlive counts the frames of a camera timecode at the speed of the project, so a slower clip can start up to 0.6 s late. Not measured.
 
+**Added on 2026-12-26: MP4.** A reel can be made into a video without an editor. The 20-shot reel above took 49 seconds on the test computer; every shot begins with the right picture, and its sound is in step. Not offered to agents yet, because an agent's app can stop waiting before a long video is done. **Not built:** stopping it, progress, music, transitions, another size or shape, the graphics card.
+
 **Not built:** labels suggested by an agent, because no labels of a person exist yet.
 
 **Done when:** an agent builds a 20-shot reel through MCP without opening a raw file, cannot use a command that is only for people, and the exported timeline opens in at least one free editor.

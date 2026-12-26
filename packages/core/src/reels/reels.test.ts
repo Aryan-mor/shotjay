@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { identifyFile } from "@packages/media/identify/identify-file";
 import { makeFilm, makePhoto } from "@packages/media/test-media";
 import { createTestLibrary, type TestLibrary } from "../test-library";
 
@@ -102,5 +103,30 @@ describe("reels", () => {
         id: await library.run("reels.create", { name: "Empty" }),
       }),
     ).rejects.toThrow("empty");
+  });
+
+  it("renders an MP4 with the shots one after another, and never over an older one", async () => {
+    const id = await makeReel();
+    const [film] = await itemsOf(id);
+    if (!film?.momentId) {
+      throw new Error("The reel has no items");
+    }
+    await library.run("reels.add", { id, momentId: film.momentId });
+    const items = await itemsOf(id);
+    const [first, second] = [
+      await library.run("reels.render", { id }),
+      await library.run("reels.render", { id }),
+    ];
+    expect(path.dirname(first)).toBe(path.join(library.root, "library", "exports"));
+    expect(second).not.toBe(first);
+
+    const video = await identifyFile(first, "video");
+    // A shot, a photo of five seconds, and the shot again.
+    const length = items.reduce(
+      (sum, item) => sum + (item.kind === "photo" ? 5000 : item.end - item.start),
+      0,
+    );
+    expect(video).toMatchObject({ hasSound: true, height: 1080, width: 1920 });
+    expect(Math.abs((video.duration ?? 0) - length)).toBeLessThan(100);
   });
 });

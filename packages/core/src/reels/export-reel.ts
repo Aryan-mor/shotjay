@@ -17,7 +17,7 @@ const WRITERS: Record<ExportFormat, (reel: ExportReel) => string> = {
   otio: toOtio,
 };
 
-const pathOfItem = ({ folder, name, root }: ReelItemDetails): string =>
+export const pathOfItem = ({ folder, name, root }: ReelItemDetails): string =>
   path.join(root, folder, name);
 
 /** Only a timeline needs it, and only from videos. It is not saved, so the file must be there. */

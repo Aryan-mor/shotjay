@@ -33,7 +33,7 @@ Everything else was decided by the author. The ones that shape the product most 
 
 ## Not in the first version
 
-- Building a film: cutting to music, color, sound and export. That is version 2.
+- Building a film: cutting to music, color and sound work, and a finished export. That is version 2. A reel as a plain MP4 is part of version 1.
 - Cloud storage, accounts, sharing and a mobile app.
 - Editing or organizing the original files.
 
@@ -230,8 +230,9 @@ A reel exports as:
 - **JSON**, with every detail, for scripts and agents.
 - **CSV**, for a spreadsheet.
 - **OpenTimelineIO**, so an editor can open it as a timeline. Which editors read it correctly has to be checked while building.
+- **MP4**, a rough video made with ffmpeg: the shots one after another with their own sound, in 1920×1080, at the frame rate of most of the footage. It is for watching and sharing. Music, cuts to the beat and transitions stay version 2. Only a person can start it.
 
-Each row has the file, the start and end, the frame rate and the best range. Paths are absolute. The user can choose paths relative to a folder.
+Each row of JSON and CSV has the file, the start and end, the frame rate and the best range. Paths are absolute. The user can choose paths relative to a folder.
 
 ## Architecture
 

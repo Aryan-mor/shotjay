@@ -5,6 +5,7 @@ import { identifyFile } from "@packages/media/identify/identify-file";
 import { readTimecode } from "@packages/media/identify/timecode";
 import { measureVideo } from "@packages/media/measure/measure-video";
 import { makePreview } from "@packages/media/preview/make-preview";
+import { joinShots, renderShot } from "@packages/media/render/render-video";
 import { MissingToolError } from "@packages/media/run-tool";
 import { splitPhoto } from "@packages/media/split/split-photo";
 import { splitVideo } from "@packages/media/split/split-video";
@@ -20,8 +21,10 @@ import {
   EMBED_TEXTS,
   FIND_FACES,
   IDENTIFY,
+  JOIN_SHOTS,
   MEASURE,
   PREVIEW,
+  RENDER_SHOT,
   requestSchema,
   SCAN,
   SPLIT_PHOTO,
@@ -46,8 +49,10 @@ const RUNNERS = new Map([
   runner(EMBED_TEXTS, ({ model, texts }) => embedTexts(model, texts)),
   runner(FIND_FACES, findFacesIn),
   runner(IDENTIFY, ({ file, kind }) => identifyFile(file, kind)),
+  runner(JOIN_SHOTS, joinShots),
   runner(MEASURE, measureVideo),
   runner(PREVIEW, makePreview),
+  runner(RENDER_SHOT, renderShot),
   runner(SCAN, ({ root }) => scanFolder(root)),
   runner(SPLIT_PHOTO, ({ folders, photo }) => splitPhoto(photo, folders)),
   runner(SPLIT_VIDEO, ({ clip, folders }) => splitVideo(clip, folders)),
