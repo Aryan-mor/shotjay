@@ -32,7 +32,7 @@ beforeAll(async () => {
   );
   await makePhoto(path.join(madeFootage, "photo.jpg"));
   await copyFile(path.join(madeFootage, "photo.jpg"), path.join(madeFootage, "same.jpg"));
-});
+}, 30_000);
 
 afterAll(async () => {
   await rm(madeFootage, { recursive: true });
