@@ -52,6 +52,15 @@ const TextField = ({ hint, id, label, onChange, type = "text", value }: TextFiel
   </div>
 );
 
+const keyHint = (kind: ServiceKind, hasKey: boolean): string | undefined => {
+  if (hasKey) {
+    return "A key is saved. Leave this empty to keep it.";
+  }
+  return kind === "vertex"
+    ? "Paste the whole content of the JSON key file of a service account. It also names the project."
+    : undefined;
+};
+
 const NEW: ServiceDraft = {
   command: "",
   key: "",
@@ -155,7 +164,7 @@ export const ServiceForm = ({ onClose, service }: ServiceFormProps) => {
       ) : null}
       {kind === "command" || isLocalKind(kind) ? null : (
         <TextField
-          hint={service?.hasKey ? "A key is saved. Leave this empty to keep it." : undefined}
+          hint={keyHint(kind, service?.hasKey ?? false)}
           id="service-key"
           label="Key"
           onChange={(value) => {

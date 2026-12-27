@@ -23,7 +23,7 @@ Two videos were made by hand with scripts from the footage of the first film, an
 **The whole way from a wish to a finished file:** the Films page, the film plan with its checks, the shortlist, the close look, the director with repairs, one round of the critic, changes in the words of the user, the draft and the final files (with text, without text, small for a phone). Without a model, a montage to the beat takes the place of the director.
 
 - **Genres:** wedding, romance, comedy, action, and silent film, which was not planned.
-- **Services:** a key for OpenRouter, Anthropic, OpenAI, Google or an own address, Ollama and LM Studio on this computer, and a command of the user. An agent directs through MCP with the same steps.
+- **Services:** a key for OpenRouter, Anthropic, OpenAI, Google or an own address, the key file of a Google service account for Vertex AI (global location), Ollama and LM Studio on this computer, and a command of the user. An agent directs through MCP with the same steps.
 - **Songs:** a file of the user, a YouTube link or a search, or a mix of them.
 - **Tools:** Settings has a button that installs ffmpeg, yt-dlp, Deno (yt-dlp needs it) and Ollama with the package manager of the system, and one that downloads a model for Ollama.
 
@@ -37,9 +37,9 @@ Two videos were made by hand with scripts from the footage of the first film, an
 - **A plan with a mistake is sent back** twice. After that the montage is made, and the page says so.
 - Names from the People page are taken out of everything that Shotjay sends to a service, and out of the brief for an agent. Where a service may see pictures, it can read a name that the film itself shows as text, because the critic looks at the draft. An agent can still read the name and the wish of a film as the user wrote them, and the settings say so.
 
-**Not built:** voices of the day, finding sounds in folders of the user (CLAP), laughter (YAMNet), color tables of the user, recipes in the words of the user, 9:16, the export of a film as a timeline, own fonts (Georgia, Impact and Arial of the system are used), and Vertex AI.
+**Not built:** voices of the day, finding sounds in folders of the user (CLAP), laughter (YAMNet), color tables of the user, recipes in the words of the user, 9:16, the export of a film as a timeline, own fonts (Georgia, Impact and Arial of the system are used).
 
-**Not tested:** the online services with a real key, and a real model as director. The tests use a command that answers like a model. The two marks in part B, the test of the levels and the goals 1 to 3 above are therefore open.
+**Not tested:** the online services with a real key (on Vertex AI, short questions with a picture were answered, but no film was made), and a real model as director. The tests use a command that answers like a model. The two marks in part B, the test of the levels and the goals 1 to 3 above are therefore open.
 
 ## The main idea
 

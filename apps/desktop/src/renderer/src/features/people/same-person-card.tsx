@@ -12,13 +12,15 @@ import type { PeopleChanges } from "./use-people-changes";
 const AHEAD = 3;
 
 interface SamePersonCardProps {
+  /** Only the questions about this named person. */
+  about?: Person["id"];
   changes: PeopleChanges;
   /** Rises each time the grouping of faces is over. */
   grouped: number;
   people: readonly Person[];
 }
 
-export const SamePersonCard = ({ changes, grouped, people }: SamePersonCardProps) => {
+export const SamePersonCard = ({ about, changes, grouped, people }: SamePersonCardProps) => {
   const { answer, open: guesses } = useGuesses(changes.undoable, grouped);
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
 
@@ -30,7 +32,8 @@ export const SamePersonCard = ({ changes, grouped, people }: SamePersonCardProps
   const open = guesses.flatMap((guess) => {
     const [first, second] = [byId.get(guess.one), byId.get(guess.into)];
     const key = guessKey(guess);
-    return first && second && !skipped.has(key) ? [{ first, key, second }] : [];
+    const isAsked = !about || guess.into === about;
+    return first && second && isAsked && !skipped.has(key) ? [{ first, key, second }] : [];
   });
   const [next] = open;
   if (!next) {

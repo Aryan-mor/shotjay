@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { DEFAULT_LIMIT, MOST_LIMIT, needsKey, SERVICE_KINDS } from "./service-kinds";
+import { readVertexKey } from "./vertex";
 
-const LONGEST = { command: 2000, key: 1000, model: 200, name: 60 };
+const LONGEST = { command: 2000, key: 10_000, model: 200, name: 60 };
 
 export const serviceIdSchema = z.uuid().brand<"ServiceId">();
 export type ServiceId = z.infer<typeof serviceIdSchema>;
@@ -20,6 +21,10 @@ export const serviceSchema = z
     url: z.union([z.literal(""), z.url({ protocol: /^https?$/ })]).default(""),
   })
   .refine(({ key, kind }) => !needsKey(kind) || key !== "", "This service needs a key")
+  .refine(
+    ({ key, kind }) => kind !== "vertex" || key === "" || readVertexKey(key) !== undefined,
+    "Paste the whole key file of a service account",
+  )
   .refine(({ command, kind }) => kind !== "command" || command !== "", "Write the command")
   .refine(({ kind, url }) => kind !== "custom" || url !== "", "Write the address of the service");
 export type Service = z.infer<typeof serviceSchema>;
