@@ -125,6 +125,7 @@ export const PeoplePage = ({ list: { areOff, grouped, people }, model }: PeopleP
       {open ? (
         <PersonDialog
           changes={changes}
+          grouped={grouped}
           others={people.filter(({ id, isHidden }) => id !== open.id && !isHidden)}
           person={open}
         />

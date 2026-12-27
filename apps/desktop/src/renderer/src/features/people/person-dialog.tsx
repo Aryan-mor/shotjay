@@ -13,11 +13,14 @@ import { FaceGrid, FACES_AT_ONCE, type Face, type FaceId } from "./face-grid";
 import { NameField } from "./name-field";
 import { PersonActions } from "./person-actions";
 import type { Person } from "./person-card";
+import { SamePersonCard } from "./same-person-card";
 import { UndoNote } from "./undo-note";
 import type { PeopleChanges } from "./use-people-changes";
 
 interface PersonDialogProps {
   changes: PeopleChanges;
+  /** Rises each time the grouping of faces is over. */
+  grouped: number;
   others: readonly Person[];
   person: Person;
 }
@@ -36,7 +39,7 @@ const useFaces = ({ faces, id }: Person): readonly Face[] => {
   return found;
 };
 
-const PersonFaces = ({ changes, others, person }: PersonDialogProps) => {
+const PersonFaces = ({ changes, others, person }: Omit<PersonDialogProps, "grouped">) => {
   const faces = useFaces(person);
   const [chosen, setChosen] = useState<ReadonlySet<FaceId>>(new Set());
   const [limit, setLimit] = useState(FACES_AT_ONCE);
@@ -70,7 +73,7 @@ const PersonFaces = ({ changes, others, person }: PersonDialogProps) => {
   );
 };
 
-export const PersonDialog = ({ changes, others, person }: PersonDialogProps) => (
+export const PersonDialog = ({ changes, grouped, others, person }: PersonDialogProps) => (
   <Dialog
     onOpenChange={(isOpen) => {
       if (!isOpen) {
@@ -89,6 +92,16 @@ export const PersonDialog = ({ changes, others, person }: PersonDialogProps) => 
         </DialogDescription>
       </DialogHeader>
       <UndoNote changes={changes} />
+      {person.name ? (
+        <SamePersonCard
+          about={person.id}
+          changes={changes}
+          grouped={grouped}
+          // Not the bare id: `PersonFaces` beside it has that key.
+          key={`guesses:${person.id}`}
+          people={[person, ...others]}
+        />
+      ) : null}
       <PersonFaces changes={changes} key={person.id} others={others} person={person} />
     </DialogContent>
   </Dialog>
