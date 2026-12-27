@@ -1,5 +1,5 @@
 import type { AnthropicLanguageModelOptions } from "@ai-sdk/anthropic";
-import { streamText, type ModelMessage } from "ai";
+import { streamText, type LanguageModelUsage, type ModelMessage } from "ai";
 import { askOllama } from "./ask-ollama";
 import { languageModel } from "./language-model";
 import { priceOf, type Price } from "./prices";
@@ -68,6 +68,14 @@ const anthropicOptions = (model: string) =>
 
 const CACHED = { anthropic: { cacheControl: { type: "ephemeral" } } } as const;
 
+/** Gemini can leave its thoughts out of the output, but not out of the total. */
+const outputTokens = ({ inputTokens: input, outputTokens: output, raw }: LanguageModelUsage) => {
+  const total = raw?.total_tokens;
+  return typeof total === "number" && output !== undefined && input !== undefined
+    ? Math.max(output, total - input)
+    : output;
+};
+
 const askService = async (ask: Ask): Promise<Answer> => {
   const { model, question, service } = ask;
   const price = await priceOf(service, model);
@@ -101,7 +109,7 @@ const askService = async (ask: Ask): Promise<Answer> => {
   }
   const cost = price
     ? (usage.inputTokens ?? inputTokens(question)) * price.input +
-      (usage.outputTokens ?? text.length / LETTERS_PER_TOKEN) * price.output
+      (outputTokens(usage) ?? text.length / LETTERS_PER_TOKEN) * price.output
     : null;
   return { cost, text: reason === "content-filter" ? "" : text };
 };

@@ -4,6 +4,7 @@ export const SERVICE_KINDS = [
   "anthropic",
   "openai",
   "google",
+  "vertex",
   "lmstudio",
   "ollama",
   "custom",
@@ -20,6 +21,7 @@ export const SERVICE_TITLES: Record<ServiceKind, string> = {
   ollama: "Ollama",
   openai: "OpenAI",
   openrouter: "OpenRouter",
+  vertex: "Google Vertex AI",
 };
 
 /** Where each one answers in the style of OpenAI, except for Anthropic, which has its own. */

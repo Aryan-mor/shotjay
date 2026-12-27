@@ -59,8 +59,13 @@ const currentList = (): Promise<PriceList> => {
 
 const FREE: Price = { input: 0, output: 0 };
 
-const nameInList = ({ kind }: Service, model: string): string =>
-  simpleName(kind === "openrouter" ? model : `${kind}/${model.replace(/^models\//, "")}`);
+const nameInList = ({ kind }: Service, model: string): string => {
+  if (kind === "openrouter") {
+    return simpleName(model);
+  }
+  const maker = kind === "vertex" ? "google" : kind;
+  return simpleName(`${maker}/${model.replace(/^(models|google)\//, "")}`);
+};
 
 /**
  * OpenRouter shows the prices of all large services to everybody, and they are the same there.
